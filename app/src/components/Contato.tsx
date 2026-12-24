@@ -29,21 +29,21 @@ export default function Contato() {
       <div className="relative flex flex-1 flex-col desk:block">
         <div className="relative z-20 px-[5vw] pt-[3.4svh] desk:w-[52vw] desk:px-[3.4vw] desk:pt-[6.5vh]">
           <p className="frase desk:max-w-[17em]">
-            Mande <mark>QUERO</mark> no nosso direct e conte o que a sua empresa faz.
+            Chame a gente no <mark>WhatsApp</mark> e conte o que a sua empresa faz.
           </p>
           {/* O que acontece depois do toque: a conversa já aberta, com a mensagem pronta */}
           <div ref={conversa} className="direct">
             <p className="direct-topo">
               <img src="./marca/simbolo.webp" alt="" width={256} height={248} loading="lazy" />
-              <b>{ARROBA}</b>
-              <span>Direct</span>
+              <b>3C Agência</b>
+              <span>WhatsApp</span>
             </p>
             <div className="direct-falas" aria-hidden>
-              <p className="fala-voce">QUERO</p>
+              <p className="fala-voce">Oi! Quero vender mais.</p>
               <p className="fala-3c">Oi! O que a sua empresa faz?</p>
             </div>
             <a href={LINK_CONTATO} target="_blank" rel="noopener" className="botao camadas">
-              <span>Mandar QUERO no Instagram</span>
+              <span>Chamar no WhatsApp</span>
               <Icone nome="enviar" />
             </a>
           </div>

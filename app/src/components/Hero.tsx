@@ -18,7 +18,7 @@ const Botao = ({ className }: { className: string }) => (
   <a href={LINK_CONTATO} target="_blank" rel="noopener" className={`botao camadas ${className}`}>
     <span>
       Quero mais clientes
-      <small>Mande QUERO no Instagram</small>
+      <small>Chame a gente no WhatsApp</small>
     </span>
     <Icone nome="enviar" />
   </a>

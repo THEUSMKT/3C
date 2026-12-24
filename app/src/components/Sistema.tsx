@@ -6,7 +6,7 @@ type Linha = { faz: string; icone: NomeIcone; chega: string; onde: string; sinal
 
 const LINHAS: Linha[] = [
   { faz: 'Site próprio', icone: 'site', chega: 'Nova visita', onde: 'no seu site', sinal: 'visita' },
-  { faz: 'Redes sociais', icone: 'redes', chega: 'Nova mensagem', onde: 'no seu direct', sinal: 'mensagem' },
+  { faz: 'Redes sociais', icone: 'redes', chega: 'Nova mensagem', onde: 'no seu WhatsApp', sinal: 'mensagem' },
   { faz: 'Marketing', icone: 'marketing', chega: 'Novo cliente', onde: 'na sua empresa', sinal: 'cliente' },
 ]
 

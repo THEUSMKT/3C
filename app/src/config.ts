@@ -1,5 +1,5 @@
-// Troque aqui o destino de TODOS os botões de contato (ex.: 'https://wa.me/55519...').
-export const LINK_CONTATO = 'https://ig.me/m/3c.agencia'
+// Troque aqui o destino de TODOS os botões de contato (hoje: WhatsApp da 3C).
+export const LINK_CONTATO = `https://wa.me/5551981947979?text=${encodeURIComponent('Oi! Vim pelo site da 3C e quero vender mais.')}`
 export const LINK_PERFIL = 'https://www.instagram.com/3c.agencia/'
 export const ARROBA = '@3c.agencia'
 

@@ -1,42 +1,53 @@
+import { useRef } from 'react'
 import { ARROBA, COR, LINK_CONTATO, LINK_PERFIL } from '../config'
+import { useVisto } from '../movimento'
+import Icone from './Icones'
 import Mascote from './Mascote'
+import Pulsos from './Pulsos'
 import TituloEmpilhado from './TituloEmpilhado'
 
 const CAMADAS = [COR.laranja, COR.noite, COR.azul, COR.branco] as [string, string, string, string]
 
 export default function Contato() {
+  const conversa = useRef<HTMLDivElement>(null)
+  useVisto(conversa, 0.5)
   return (
-    <section
-      id="contato"
-      className="relative z-10 flex min-h-screen w-full flex-col overflow-hidden text-white"
-      style={{ background: 'radial-gradient(70vw 60vh at 74% 100%, #0a4dff, #010f5a 45%, transparent 78%), #020418' }}
-    >
-      <h2 className="px-[4vw] pt-[7vh] desk:px-[3vw]">
+    <section id="contato" className="contato tema-noite grade relative z-10 flex min-h-screen w-full flex-col text-white supports-[height:100svh]:min-h-[100svh]">
+      <Pulsos cor="#4f86ff" colunas={[[1, 10, 4], [3, 13, 1]]} />
+      <h2 className="relative px-[4vw] pt-[4svh] desk:px-[3vw] desk:pt-[6vh]">
         <span className="sr-only">Bora vender mais?</span>
         <span aria-hidden className="hidden desk:block">
           <TituloEmpilhado texto="Bora vender mais?" cores={CAMADAS} />
         </span>
         <span aria-hidden className="block space-y-[1.4vh] desk:hidden">
-          <TituloEmpilhado texto="Bora" cores={CAMADAS} alturaMax={0.15} />
-          <TituloEmpilhado texto="vender" cores={CAMADAS} alturaMax={0.15} />
-          <TituloEmpilhado texto="mais?" cores={CAMADAS} alturaMax={0.15} />
+          <TituloEmpilhado texto="Bora" cores={CAMADAS} alturaMax={0.118} />
+          <TituloEmpilhado texto="vender" cores={CAMADAS} alturaMax={0.118} />
+          <TituloEmpilhado texto="mais?" cores={CAMADAS} alturaMax={0.118} />
         </span>
       </h2>
 
       <div className="relative flex flex-1 flex-col desk:block">
-        <div className="relative z-20 px-[5vw] pt-[5vh] desk:w-[50vw] desk:px-[3.4vw] desk:pt-[8vh]">
-          <p className="font-texto text-[clamp(1.35rem,2.6vw,2.7rem)] leading-[1.18] font-semibold tracking-[-0.015em] text-balance">
-            Mande QUERO no nosso direct e conte o que a sua empresa faz.
+        <div className="relative z-20 px-[5vw] pt-[3.4svh] desk:w-[52vw] desk:px-[3.4vw] desk:pt-[6.5vh]">
+          <p className="frase desk:max-w-[17em]">
+            Mande <mark>QUERO</mark> no nosso direct e conte o que a sua empresa faz.
           </p>
-          <a
-            href={LINK_CONTATO}
-            target="_blank"
-            rel="noopener"
-            className="mt-6 inline-block w-full bg-laranja px-6 py-5 text-center font-texto text-[clamp(1.1rem,1.7vw,1.7rem)] leading-tight font-semibold text-noite transition-colors hover:bg-white desk:mt-9 desk:w-auto desk:px-10 desk:py-6"
-          >
-            Mandar QUERO no Instagram
-          </a>
-          <p className="mt-4 font-texto text-base font-medium desk:mt-5 desk:text-lg">
+          {/* O que acontece depois do toque: a conversa já aberta, com a mensagem pronta */}
+          <div ref={conversa} className="direct">
+            <p className="direct-topo">
+              <img src="./marca/simbolo.webp" alt="" width={256} height={248} loading="lazy" />
+              <b>{ARROBA}</b>
+              <span>Direct</span>
+            </p>
+            <div className="direct-falas" aria-hidden>
+              <p className="fala-voce">QUERO</p>
+              <p className="fala-3c">Oi! O que a sua empresa faz?</p>
+            </div>
+            <a href={LINK_CONTATO} target="_blank" rel="noopener" className="botao camadas">
+              <span>Mandar QUERO no Instagram</span>
+              <Icone nome="enviar" />
+            </a>
+          </div>
+          <p className="mt-6 font-texto text-base font-medium desk:mt-8 desk:text-lg">
             Quer conhecer a gente antes?{' '}
             <a href={LINK_PERFIL} target="_blank" rel="noopener" className="inline-block py-1 underline decoration-2 underline-offset-4 hover:text-claro">
               Veja o perfil {ARROBA}
@@ -47,14 +58,15 @@ export default function Contato() {
           <Mascote
             clipe="cta"
             alt="Mascote da 3C apontando para você"
-            className="relative w-[min(100vw,56vh)] desk:absolute! desk:right-[2vw] desk:bottom-0 desk:w-[min(74vh,48vw)]"
+            larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) min(66vh, 43vw), min(44vh, 80vw)"
+            className="relative w-[min(100vw,56svh)] desk:absolute! desk:right-[2vw] desk:bottom-0 desk:w-[min(76vh,47vw)]"
           />
         </div>
       </div>
 
       <footer className="relative z-20 flex flex-col gap-4 bg-noite px-[5vw] py-7 font-texto text-[0.95rem] font-medium desk:flex-row desk:items-center desk:justify-between desk:px-[3.4vw]">
         <div className="flex items-center gap-4">
-          <img src="./marca/simbolo.webp" alt="3C" width={160} height={155} loading="lazy" className="h-12 w-auto" />
+          <img src="./marca/simbolo.webp" alt="3C" width={256} height={248} loading="lazy" className="h-12 w-auto" />
           <span>Conectar. Criar. Converter.</span>
         </div>
         <p>Sócios: Eduarda Karloh, Matheus Beck e Gabriel Machado</p>

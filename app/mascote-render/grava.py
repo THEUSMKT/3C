@@ -1,12 +1,23 @@
-import sys,subprocess;sys.path.insert(0,'/home/claude/work/lp/masc');from shot import *
-OUT='/home/claude/work/lp/out';os.makedirs(OUT,exist_ok=True)
-with sync_playwright() as pw:
-    for a in sys.argv[1:]:
-        n,S,pk=a.split(':');S=int(S);br,pg=page(pw,'loop.html');e=pg.evaluate(f'abreClipe("{n}",{S},{S},1.5)');assert not e,e
-        nf=pg.evaluate('NF');t0=time.time()
-        # mestre sem perda: cor (sobre preto) em cima, alfa embaixo
-        ff=subprocess.Popen(['ffmpeg','-y','-v','error','-f','image2pipe','-framerate','30','-c:v','png','-i','-','-filter_complex',f'[0]format=rgba,split[a][b];color=black:s={S}x{S}:r=30,format=rgb24[k];[k][a]overlay=format=gbrp:shortest=1,format=gbrp[c];[b]alphaextract,format=gray,format=gbrp[m];[c][m]vstack','-c:v','ffv1','-pix_fmt','gbrp',f'{OUT}/{n}.mkv'],stdin=subprocess.PIPE)
-        for i in range(nf):
-            d=base64.b64decode(pg.evaluate('n=>quadro(n)',i).split(',')[1]);ff.stdin.write(d)
-            if i==int(pk):open(f'{OUT}/{n}.png','wb').write(d)
-        ff.stdin.close();assert ff.wait()==0;br.close();print(n,nf,'%.0fs'%(time.time()-t0),flush=True)
+"""Grava os mestres sem perda (cor + transparencia) dos clipes do mascote.
+uso: python3 grava.py [clipe ...]
+S = lado da caixa quadrada da camera em pixels; recorte = [x0,y0,x1,y1] em fracoes dessa caixa (justo no personagem)."""
+import sys,os,subprocess;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from shot import *
+SAIDA=os.environ.get('SAIDA','/home/claude/work/v2/render/mestres');os.makedirs(SAIDA,exist_ok=True)
+def rec(x0,w,h,base): return [x0,1-h/base,x0+w/base,1]
+CLIPES={ # nome: (S do mestre, recorte)
+ 'hero':(1800,rec(.1061,1088,1328,1440)),
+ 'conectar':(1575,rec(.11083,928,1024,1200)),
+ 'criar':(1575,rec(.1171,688,1040,1200)),
+ 'converter':(1575,rec(.28375,672,1088,1200)),
+ 'cta':(1575,rec(.0425,1056,1088,1200))}
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        for n in sys.argv[1:] or CLIPES:
+            S,cr=CLIPES[n];br,pg=page(pw,'loop.html');e=pg.evaluate(f'abreClipe("{n}",{S},2,{cr})');assert not e,e
+            pg.evaluate('CENA.props=()=>{}');W,H,nf=pg.evaluate('[GLR.W,GLR.H,NF]');t0=time.time();print(n,W,H,nf,flush=True)
+            ff=subprocess.Popen(['ffmpeg','-y','-v','error','-f','image2pipe','-framerate','30','-c:v','png','-i','-','-c:v','ffv1','-level','3','-g','1','-slices','4','-pix_fmt','bgra',f'{SAIDA}/{n}.mkv'],stdin=subprocess.PIPE)
+            for i in range(nf):
+                ff.stdin.write(base64.b64decode(pg.evaluate('n=>quadro(n)',i).split(',')[1]))
+                if i%30==29: print(n,i+1,'%.0fs'%(time.time()-t0),flush=True)
+            ff.stdin.close();assert ff.wait()==0;br.close();print(n,'pronto %.0fs'%(time.time()-t0),flush=True)

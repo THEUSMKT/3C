@@ -1,0 +1,69 @@
+// Clipes em loop do mascote para o site. O personagem (malhas, materiais, rosto, simbolo) vem intacto do kit.
+const A=(n,o)=>arm(n,o),sorri={},R0=()=>({x:0,y:0,z:0,yaw:0});
+const CLIPES={
+ // HERO: 10 s, seis poses diferentes
+ hero:{D:10,cam:{at:[0,6.75,0],vh:8.1,fov:.5,pitch:2},pisca:[1.75,4.1,5.4,8.9],
+  K:[{t:0,L:A('cintura'),R:A('aceno',{p:[1.02,1.0,.95]}),pel:[.12,0,0],pelR:[0,0,-4],sp:[-2,0,5],hd:[2,-4,10],wind:[-10,0,-4]},
+     {t:2.0,L:A('apresenta',{p:[.92,.12,1.15],f:[.42,.86,.35]}),R:A('cintura'),pel:[-.12,0,0],pelR:[0,0,4],sp:[-2,10,-3],hd:[0,16,-6]},
+     {t:3.7,R:A('apresenta',{p:[.92,.12,1.15],f:[.42,.86,.35]}),L:A('cintura'),pel:[.12,0,0],pelR:[0,0,-4],sp:[-2,-10,3],hd:[0,-16,6]},
+     {t:5.3,L:A('cruzaA'),R:A('cruzaB'),pel:[-.06,-.03,0],pelR:[0,0,3],sp:[-6,-4,0],hd:[-3,8,-6],sq:[1]},
+     {t:7.0,L:A('forca'),R:A('forca'),pel:[0,-.12,0],pelR:[4,0,0],sp:[8,0,0],hd:[8,0,0],sq:[.95]},
+     {t:7.25,L:A('forca',{p:[.95,.55,.8]}),R:A('forca',{p:[.95,.55,.8]}),pel:[0,.06,0],pelR:[0,0,0],sp:[-6,0,0],hd:[-9,0,3],sq:[1.04]},
+     {t:7.7,L:A('forca'),R:A('forca'),pel:[0,-.05,0],sp:[2,3,0],hd:[2,3,-4],sq:[1]},
+     {t:8.0,L:A('forca',{p:[.95,.55,.8]}),R:A('forca',{p:[.95,.55,.8]}),pel:[0,.05,0],sp:[-5,-3,0],hd:[-7,-3,5]},
+     {t:8.6,L:A('cintura'),R:A('junta',{p:[.7,-.6,1.2]}),pel:[.05,0,0],sp:[0,0,2],hd:[2,0,4]}],
+  EX:[[0,'feliz','padrao','riso'],[1.0,'feliz','feliz','riso'],[2.0,'padrao','padrao','sorriso',{look:[.5,.1]}],[3.7,'padrao','padrao','riso',{look:[-.5,.1]}],[5.3,'padrao','padrao','lado',{oculos:1}],[7.0,'animado','animado','riso'],[8.6,'feliz','feliz','sorriso']],
+  pose(q,t){const u=t%10,w=sst(.15,.4,u)*sst(1.95,1.7,u),o=Math.sin(u*6.283*2.2);q.R.p[0]+=.13*o*w;q.R.f=V.norm([q.R.f[0]+.30*Math.sin(u*6.283*2.2-.5)*w,q.R.f[1],q.R.f[2]])}},
+ // CONECTAR: abre os bracos, junta as pessoas em volta dele
+ conectar:{bl:.22,D:5,cam:{at:[0,5.75,0],vh:11.7,fov:.45,pitch:2},pisca:[1.2,4.0],
+  K:[{t:0,L:A('acolhe',{p:[1.65,-.35,.95]}),R:A('acolhe',{p:[1.65,-.35,.95]}),pel:[.1,-.03,0],pelR:[0,0,-4],sp:[-6,4,3],hd:[-2,-5,-7],wind:[-14,0,-5]},
+     {t:2.1,L:A('junta',{p:[-.30,-.35,1.55]}),R:A('junta2',{p:[-.50,-.35,1.5]}),pel:[0,-.12,.05],pelR:[3,0,0],sp:[7,0,0],hd:[8,0,3],wind:[4,0,6]},
+     {t:3.5,L:A('acolhe',{p:[1.75,.0,.8]}),R:A('acolhe',{p:[1.75,.0,.8]}),pel:[-.08,.02,0],pelR:[0,0,4],sp:[-8,-3,-2],hd:[-6,4,6],wind:[-18,4,-5]}],
+  EX:[[0,'feliz','feliz','riso'],[2.0,'padrao','padrao','sorriso',{look:[0,-.4]}],[3.45,'animado','animado','riso']],
+  props(t,p,i,rg){const u=t%5,ab=1-sst(2.05,2.5,u)*sst(3.75,3.4,u),C=M4.pt(rg.torso,[0,1.0,1.9]);const N=6;for(let k=0;k<N;k++){const a=t*6.2832/5+k*6.2832/N,r=mix(.95,3.75,ab),e=[C[0]+Math.cos(a)*r,C[1]+.55+Math.sin(a)*r*mix(.75,.92,ab)+.0,mix(1.9,-.4,ab)+Math.sin(a*2)*.25*ab];
+    const c=k%2?'#ff5a00':'#ffffff',s=mix(.30,.60,ab);p('disc',TR(e,[s,s,s],[0,0,0]),c,{gloss:.5,em:.75});i(k%2?'pessoa':'pessoaN',[e[0],e[1],e[2]+s*.1+.02],s*1.25,s*1.25,[0,0,0]);
+    const b=a+6.2832/N,f=[C[0]+Math.cos(b)*r,C[1]+.55+Math.sin(b)*r*mix(.75,.92,ab),mix(1.9,-.4,ab)+Math.sin(b*2)*.25*ab];p('cyl',barra(e,f,.055),'#ffffff',{em:.7})}}},
+ // CRIAR: monta uma pagina no ar
+ criar:{bl:.22,D:6,cam:{at:[1.75,5.7,0],vh:11.4,fov:.45,pitch:2},pisca:[1.6,5.2],
+  K:[{t:0,R:A('cintura'),L:A('orbe',{p:[1.3,-.15,1.3]}),pel:[-.1,0,0],pelR:[0,0,3],sp:[-2,12,-2],hd:[0,20,-5],wind:[-8,0,-3]},
+     {t:.7,L:A('dedo',{p:[1.3,.7,1.15]}),sp:[-4,14,-4],hd:[-8,20,-4]},{t:1.4,L:A('dedo',{p:[1.45,.05,1.25]}),sp:[0,14,-2],hd:[0,20,-6]},{t:2.1,L:A('dedo',{p:[1.4,-.55,1.3]}),sp:[5,13,-1],hd:[8,18,-8]},
+     {t:3.0,L:A('apresenta',{p:[1.15,-1.0,1.25]}),R:A('forca'),pel:[.1,.02,0],pelR:[0,0,-4],sp:[-6,4,4],hd:[-3,2,8],wind:[-14,3,-4]},
+     {t:4.7,R:A('cintura'),L:A('apresenta',{p:[1.2,-.95,1.2]}),pel:[.05,0,0],sp:[-3,10,2],hd:[0,16,3]}],
+  EX:[[0,'padrao','padrao','sorriso',{look:[.5,.1]}],[2.95,'feliz','feliz','riso'],[4.6,'padrao','feliz','riso',{look:[.4,.1]}]],
+  props(t,p,i,rg){const u=t%6,o=sst(5.55,5.95,u),G=(a)=>pop(u,a,.45)*(1-o),X=4.75,Y=7.2+.12*Math.sin(t*6.2832/3),Z=.6,ry=-14+3*Math.sin(t*6.2832/6),M=TR([X,Y,Z],1.22,[0,ry,2]);const q=(n,x,y,z,w,h,g,c,e)=>{if(g>.01)p(n,M4.chain(M,TR([x,y,z],[w*g,h*g,.9])),c,{gloss:.35,em:e??.55})};
+   const b=G(.1);if(b>.01){list_im(i,'pagina',M,0,0,.0,3.2*b,4.2*b)}
+   const pc=(tex,a,x,y,w,h)=>{const g=G(a);if(g>.01)list_im(i,tex,M,x,y,.10+.25*(1-Math.min(1,g))+.06,w*g,h*g)};
+   pc('p_topo',.85,0,1.05,2.8,1.35);pc('p_txt',1.5,-.72,-.42,1.36,1.2);pc('p_foto',1.65,.72,-.42,1.36,1.2);pc('p_botao',2.3,0,-1.52,2.3,.56)}},
+ // CONVERTER: salta quando o contato chega
+ converter:{bl:.22,D:5,cam:{at:[0,5.95,0],vh:12.4,fov:.45,pitch:1},pisca:[.5,4.4],
+  J:[{a:1.5,b:2.25,h:1.35},{a:2.55,b:3.1,h:.6}],
+  K:[{t:0,L:A('cintura'),R:A('aponta',{p:[.7,.35,1.7]}),pel:[.1,0,0],pelR:[0,0,-3],sp:[2,4,2],hd:[2,-4,6],wind:[-10,0,-4]},
+     {t:1.12,L:A('forca',{p:[.7,-.6,.8]}),R:A('forca',{p:[.7,-.6,.8]}),pel:[0,-.45,0],pelR:[8,0,0],sp:[10,0,0],hd:[2,0,0],sq:[.92]},
+     {t:1.45,L:A('forca'),R:A('soco'),pel:[0,.05,0],pelR:[0,0,0],sp:[-8,-6,6],hd:[-8,-6,6],sq:[1.03],aL:[.40,-2.95,-.35],aR:[.40,-1.6,1.05],wind:[-20,20,-10]},
+     {t:2.3,L:A('forca'),R:A('forca'),pel:[0,-.2,0],sp:[4,0,0],hd:[2,0,-4],sq:[.96],aL:[.4,-2.7,.2],aR:[.4,-2.7,.2]},{t:2.55,L:A('soco'),pel:[0,0,0],sp:[-6,6,-6],hd:[-6,6,-6],sq:[1.02],wind:[-12,10,-6]},
+     {t:3.2,L:A('acolhe',{p:[1.65,-.3,.9]}),R:A('joia'),pel:[-.1,-.02,0],pelR:[0,0,4],sp:[-3,-4,-3],hd:[2,-3,-8],sq:[1],wind:[-10,0,-4]}],
+  EX:[[0,'padrao','padrao','sorriso'],[1.4,'animado','animado','riso'],[3.2,'feliz','padrao','riso'],[4.2,'feliz','feliz','riso']],
+  props(t,p,i,rg){const u=t%5;const B=(tex,a,x,y,w,h,r)=>{const g=pop(u,a,.4)*(1-sst(4.55,4.9,u));if(g>.01)i(tex,[x*1.04+.08*Math.sin(t*6.2832/2.5+a),y+.12*Math.sin(t*6.2832/2.5+a*2),-.9],w*g*1.2,h*g*1.2,[0,0,r])};B('b1',.9,-3.55,8.9,3.0,1.25,6);B('b2',1.75,3.5,9.2,3.0,1.25,-5);B('b3',2.5,-3.75,6.6,2.6,1.25,-4)}},
+ // CTA: aponta para quem esta olhando
+ cta:{D:6,cam:{at:[0,6.0,0],vh:9.6,fov:.55,pitch:0},pisca:[1.5,3.4,5.6],
+  K:[{t:0,R:A('aponta',{f:[.2,.12,1]}),L:A('cintura'),pel:[.1,-.08,.1],pelR:[0,2,-3],sp:[6,8,2],hd:[4,-6,8],hsz:[1.2,1],wind:[-12,0,-8]},
+     {t:.9,R:A('aponta',{p:[.6,-.1,1.55],f:[.2,.12,1]}),sp:[2,5,2]},{t:1.15,R:A('aponta',{f:[.2,.12,1]}),sp:[7,9,2]},
+     {t:2.6,R:A('acolhe',{p:[1.5,-.35,1.1]}),L:A('acolhe',{p:[1.5,-.35,1.1]}),hsz:[1,1],pel:[-.1,0,0],pelR:[0,0,4],sp:[-5,-3,-3],hd:[-1,4,-8],wind:[-10,0,-4]},
+     {t:4.2,L:A('joia'),R:A('cintura'),pel:[.08,-.02,0],pelR:[0,0,-3],sp:[2,-6,3],hd:[3,5,7]}],
+  EX:[[0,'padrao','padrao','riso'],[2.55,'feliz','feliz','riso'],[4.2,'padrao','feliz','sorriso'],[5.2,'padrao','padrao','sorriso']]},
+};
+// quadro de imagem preso a uma matriz (pagina do CRIAR)
+let EXTRA=[];function list_im(_,tex,M,x,y,z,w,h){EXTRA.push(['quad',M4.chain(M,TR([x,y,z],[w/2,h/2,1])),{col:[0,0,0],em:1,mode:20,tex}])}
+function texturas(){const az='#0a4dff',la='#ff5a00',nv='#03061c';
+ for(const[n,c]of[['pessoa','#fff'],['pessoaN',nv]])TC(n,256,256,(x)=>{x.fillStyle=c;x.beginPath();x.arc(128,98,42,0,7);x.fill();x.beginPath();x.ellipse(128,214,78,62,0,Math.PI,0);x.fill()});
+ TC('pagina',640,840,(x)=>{rr(x,8,8,624,824,44,nv);rr(x,16,16,608,808,38,'#ffffff');x.save();x.beginPath();x.roundRect(16,16,608,808,38);x.clip();x.fillStyle=nv;x.fillRect(16,16,608,66);x.restore();[la,az,'#fff'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(58+i*36,50,11,0,7);x.fill()});x.fillStyle='#e6ebfb';rr(x,48,112,544,240,20,'#e6ebfb');rr(x,48,380,262,230,20,'#e6ebfb');rr(x,330,380,262,230,20,'#e6ebfb');rr(x,96,650,448,104,52,'#e6ebfb')});
+ TC('p_topo',560,270,(x)=>{rr(x,2,2,556,266,26,az);rr(x,36,60,300,40,12,'#fff');rr(x,36,120,220,40,12,'#fff');rr(x,36,190,150,34,17,la);x.fillStyle='#7fb0ff';x.beginPath();x.arc(440,135,78,0,7);x.fill()});
+ TC('p_txt',272,240,(x)=>{rr(x,2,2,268,236,26,nv);[200,160,190,110].forEach((w,i)=>rr(x,30,40+i*44,w,20,10,i?'#8fa6d8':'#fff'))});
+ TC('p_foto',272,240,(x)=>{rr(x,2,2,268,236,26,la);x.fillStyle='#ffc08f';x.beginPath();x.moveTo(20,200);x.lineTo(100,90);x.lineTo(160,160);x.lineTo(200,120);x.lineTo(252,200);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(200,66,24,0,7);x.fill()});
+ TC('p_botao',460,112,(x)=>{rr(x,2,2,456,108,54,la);tx(x,'Fale com a gente',230,58,'800 44px Inter','#fff')});
+ const bal=(n,c,s,f)=>TC(n,600,250,(x)=>{rr(x,6,6,588,196,60,c);x.beginPath();if(f){x.moveTo(110,190);x.lineTo(90,246);x.lineTo(190,196)}else{x.moveTo(490,190);x.lineTo(510,246);x.lineTo(410,196)}x.fillStyle=c;x.fill();tx(x,s,300,106,'800 '+(s.length>11?58:68)+'px Inter',c=='#ffffff'?nv:'#fff')});
+ bal('b1','#ffffff','Quanto custa?',0);bal('b2',az,'Tem horário?',1);bal('b3',nv,'Quero!',0)}
+let CAMF;
+async function abreClipe(n,W,Hh,ss){await boot(W,Hh,ss);if(window.INITERR)return window.INITERR;const c=CLIPES[n];TL={fim:1e9,linhas:[]};CENA={CAM:[{t:0,cut:1,...c.cam}],root:R0,props(){},...c};malhas();texturas();initSim();advance(Math.round(CENA.D*FPS)-1);NF=Math.round(CENA.D*FPS);return null}
+function quadro(k,tipo){const n=k+NF;advance(n);const t=n/FPS,c=CENA.cam,d=c.vh/2/Math.tan(c.fov/2),Pi=(c.pitch||0)*D2R;const at=c.at,eye=[at[0],at[1]+Math.sin(Pi)*d,Math.cos(Pi)*d];const rg=SM.rg,[v,ix]=clothMesh();GLR.cloth(v,ix);EXTRA=[];const list=[...rg.list];CENA.props(t,(...a)=>list.push(pr(...a)),(...a)=>list.push(im(...a)),rg);list.push(...EXTRA);
+ GLR.render({list,face:SM.face,time:t,ringA:0,pulse:0,env:{bloom:CENA.bl??.8,hl:.3},blobs:[[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]]},{fov:c.fov,eye,at,roll:0},{back:fxB,front:fxF});return CV.toDataURL('image/png')}

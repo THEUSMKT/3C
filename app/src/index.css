@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+/* Layout lado a lado: tela larga e deitada. Celular e tablet em pé usam o layout empilhado. */
+@custom-variant desk (@media (min-width: 768px) and (min-height: 500px) and (min-aspect-ratio: 1/1));
+
+@font-face { font-family: 'Titulo 3C'; src: url('@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Poppins Local'; font-weight: 500; src: url('@fontsource/poppins/files/poppins-latin-500-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Poppins Local'; font-weight: 600; src: url('@fontsource/poppins/files/poppins-latin-600-normal.woff2') format('woff2'); font-display: swap; }
+
+@theme {
+  --color-laranja: #fc5f00;
+  --color-azul: #0a4dff;
+  --color-claro: #3997f9;
+  --color-noite: #020418;
+  --font-titulo: 'Bamboly Demo', 'Titulo 3C', sans-serif;
+  --font-texto: 'Poppins', 'Poppins Local', sans-serif;
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #020418; font-family: 'Inter', 'Poppins Local', system-ui, sans-serif; overflow-x: hidden; overflow-x: clip; }
+::selection { background: #0a4dff; color: #fff; }
+
+.titulo { font-family: var(--font-titulo); font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; font-synthesis: none; }
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee-scroll 18s linear infinite; }
+
+a:focus-visible { outline: 4px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 4px #0a4dff; }
+
+/* Painéis que se empilham ao rolar: só quando a tela comporta o conteúdo inteiro */
+@media (min-height: 600px) { .painel { position: sticky; top: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee-track { animation: none; }
+}

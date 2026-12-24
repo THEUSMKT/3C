@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { CSSProperties, ReactNode, RefObject } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { CLIPES } from '../clipes'
 import type { Clipe, NomeClipe, Tamanho } from '../clipes'
 import { useMenosMovimento } from '../movimento'
@@ -18,8 +18,6 @@ type Props = {
   atras?: ReactNode
   /** recebe o instante da coreografia (segundos) a cada quadro */
   aoTempo?: (t: number) => void
-  /** outro elemento cujas animações CSS seguem o relógio do mascote */
-  seguidor?: RefObject<HTMLElement | null>
 }
 
 const TAMANHOS: Tamanho[] = ['p', 'm', 'g']
@@ -34,7 +32,7 @@ function tamanhoIdeal(c: Clipe, lado: number): Tamanho {
 }
 
 /** Mascote animado com fundo transparente. Sem autoplay ou com "reduzir movimento", fica a imagem parada. */
-export default function Mascote({ clipe, alt, className = '', style, prioridade = false, larguras, atras, aoTempo, seguidor }: Props) {
+export default function Mascote({ clipe, alt, className = '', style, prioridade = false, larguras, atras, aoTempo }: Props) {
   const caixa = useRef<HTMLDivElement>(null)
   const palco = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
@@ -105,8 +103,7 @@ export default function Mascote({ clipe, alt, className = '', style, prioridade 
       const agora = performance.now()
       if (agora > proximaLista) {
         proximaLista = agora + 1500
-        const raizes = [cx, seguidor?.current].filter((r): r is HTMLElement => !!r)
-        animacoes = raizes.flatMap((r) => r.getAnimations?.({ subtree: true }) ?? []).filter((an) => (an as CSSAnimation).animationName?.startsWith('c-'))
+        animacoes = (cx.getAnimations?.({ subtree: true }) ?? []).filter((an) => (an as CSSAnimation).animationName?.startsWith('c-'))
       }
       const D = dados.dur * 1000
       for (const an of animacoes) {
@@ -215,7 +212,7 @@ export default function Mascote({ clipe, alt, className = '', style, prioridade 
       removeEventListener('click', noToque)
       v.removeAttribute('src')
     }
-  }, [clipe, dados, parado, seguidor])
+  }, [clipe, dados, parado])
 
   const pct = (n: number) => `${(n * 100).toFixed(3)}%`
   return (

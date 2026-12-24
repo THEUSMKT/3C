@@ -7,7 +7,8 @@ const RAD = Math.PI / 180
 const ESCALA = 0.92 // tamanho do símbolo dentro do palco de 1000 unidades
 const ANEL = 425
 const suave = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2)
-const mola = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.pow(2, -9 * u) * Math.cos(u * 9.4))
+/** assenta sem quicar */
+const mola = (u: number) => 1 - Math.pow(1 - limitar(u), 4)
 /** trechos do anel de progresso, um para cada passo */
 const ARCOS = [
   [-139, -16],
@@ -43,11 +44,9 @@ function luz(cor: string, miolo: string) {
  * (conectar, criar, converter); quando o ciclo fecha, nasce o 3C. Depois a luz continua circulando.
  * As fitas e as letras são o desenho oficial, recortado em vetor.
  */
-export default function Simbolo({ aoPasso }: { aoPasso?: (passo: number) => void }) {
+export default function Simbolo() {
   const palco = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const avisar = useRef(aoPasso)
-  avisar.current = aoPasso
   const parado = useMenosMovimento()
 
   useEffect(() => {
@@ -146,7 +145,7 @@ export default function Simbolo({ aoPasso }: { aoPasso?: (passo: number) => void
       g.setTransform(k, 0, 0, k, L / 2, L / 2)
       g.lineCap = 'round'
       ARCOS.forEach(([a, b], i) => {
-        g.lineWidth = 3
+        g.lineWidth = 1.5
         g.strokeStyle = 'rgba(120,160,255,.26)'
         g.beginPath()
         g.arc(0, 0, ANEL, a * RAD, b * RAD)
@@ -157,7 +156,7 @@ export default function Simbolo({ aoPasso }: { aoPasso?: (passo: number) => void
           d.addColorStop(0, '#ff7a1a')
           d.addColorStop(1, '#3f8bff')
           g.strokeStyle = d
-          g.lineWidth = 5
+          g.lineWidth = 2.5
           g.beginPath()
           g.arc(0, 0, ANEL, a * RAD, (a + (b - a) * u) * RAD)
           g.stroke()
@@ -167,7 +166,7 @@ export default function Simbolo({ aoPasso }: { aoPasso?: (passo: number) => void
       const guia = feito.findIndex((u) => u > 0 && u < 1)
       const ativo = guia >= 0 ? guia : volta.findIndex((u) => u > 0 && u < 1)
       const angulo = ativo >= 0 ? FITAS[ativo].ini + (FITAS[ativo].fim - FITAS[ativo].ini) * suave(guia >= 0 ? feito[ativo] : volta[ativo]) : null
-      g.lineWidth = 2.4
+      g.lineWidth = 1.6
       for (let n = 0; n < 72; n++) {
         const an = n * 5
         let brilho = 0.16
@@ -263,7 +262,6 @@ export default function Simbolo({ aoPasso }: { aoPasso?: (passo: number) => void
           r.dataset.ligado = i < prontos || i === ativo ? '1' : '0'
           r.dataset.agora = i === ativo ? '1' : '0'
         })
-        avisar.current?.(passo)
       }
     }
 
@@ -323,7 +321,7 @@ export default function Simbolo({ aoPasso }: { aoPasso?: (passo: number) => void
     <div ref={palco} className="simbolo" role="img" aria-label="Símbolo da 3C: três fitas, conectar, criar e converter, que se unem em volta do 3C">
       <canvas ref={canvas} aria-hidden />
       {PASSOS.map((p, i) => (
-        <span key={p} data-rotulo={i} aria-hidden className="titulo">
+        <span key={p} data-rotulo={i} aria-hidden>
           {p}
         </span>
       ))}

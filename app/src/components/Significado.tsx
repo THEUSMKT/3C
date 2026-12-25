@@ -1,8 +1,10 @@
-import { useRef } from 'react'
+import { Fragment, useRef } from 'react'
 import type { RefObject } from 'react'
 import { useVisto } from '../movimento'
-import { Jornada, Rede } from './Cenas'
+import { Rede } from './Cenas'
 import type { Desenho } from './Cenas'
+import Conversas from './Conversas'
+import Estudos from './Estudos'
 import Mascote from './Mascote'
 import Simbolo from './Simbolo'
 import Vitrine from './Vitrine'
@@ -33,8 +35,9 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
   const rede: RefObject<Desenho | null> = useRef(null)
   useVisto(ref, 0.25)
   return (
-    <section ref={ref} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'criar' ? 'com-vitrine' : ''}`}>
+    <section ref={ref} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'conectar' ? '' : 'com-parede'}`}>
       {e.clipe === 'criar' && <Vitrine />}
+      {e.clipe === 'converter' && <Conversas />}
       <div className="etapa-texto">
         <span className="numero" aria-hidden>
           0{indice + 1}
@@ -48,7 +51,7 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
           alt={e.alt}
           larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) min(66vh, 40vw), min(40vh, 82vw)"
           className="etapa-mascote"
-          atras={e.clipe === 'conectar' ? <Rede desenho={rede} /> : e.clipe === 'converter' ? <Jornada /> : undefined}
+          atras={e.clipe === 'conectar' ? <Rede desenho={rede} /> : undefined}
           aoTempo={e.clipe === 'conectar' ? (t) => rede.current?.(t) : undefined}
         />
       </div>
@@ -64,7 +67,10 @@ export default function Significado() {
         <Simbolo />
       </section>
       {ETAPAS.map((e, i) => (
-        <Etapa key={e.palavra} etapa={e} indice={i} />
+        <Fragment key={e.palavra}>
+          <Etapa etapa={e} indice={i} />
+          {e.clipe === 'conectar' && <Estudos />}
+        </Fragment>
       ))}
     </>
   )

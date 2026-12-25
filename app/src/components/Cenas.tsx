@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { limitar } from '../movimento'
-import Icone from './Icones'
-import type { NomeIcone } from './Icones'
 
 // Cenas em volta do mascote. Ficam na mesma caixa quadrada dele (1cqw = 1% da caixa) e as animações
 // "c-..." do CSS seguem o relógio do vídeo, então cada peça entra no gesto certo.
@@ -94,26 +92,4 @@ export function Rede({ desenho }: { desenho: RefObject<Desenho | null> }) {
     }
   }, [desenho])
   return <canvas ref={ref} aria-hidden className="absolute inset-0 h-full w-full" />
-}
-
-const PASSOS: [NomeIcone, string][] = [
-  ['visita', 'Visita'],
-  ['mensagem', 'Mensagem'],
-  ['cliente', 'Cliente'],
-]
-
-/** CONVERTER: a visita vira mensagem, a mensagem vira cliente. */
-export function Jornada() {
-  return (
-    <ol className="jornada" aria-hidden>
-      {PASSOS.map(([icone, nome]) => (
-        <li key={nome}>
-          <i>
-            <Icone nome={icone} />
-          </i>
-          {nome}
-        </li>
-      ))}
-    </ol>
-  )
 }

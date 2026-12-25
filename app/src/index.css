@@ -114,14 +114,85 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
   .numero::after { width: 7vw; }
 }
 
-/* ---------- Criar: parede de sites rolando, atrás de tudo ---------- */
-.vitrine { position: absolute; inset: 0; }
-.vitrine img, .vitrine canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vitrine canvas { opacity: 0; transition: opacity 0.5s; }
+/* ---------- Criar e Converter: paredes de sites e de conversas, atrás de tudo ---------- */
+.parede { position: absolute; inset: 0; }
+.parede img, .parede canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.parede canvas { opacity: 0; transition: opacity 0.5s; }
 /* véu: noite cheia sob o texto, sites à mostra em volta do mascote */
-.vitrine::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--noite) 25%, rgb(2 4 24 / 0.82) 34%, rgb(2 4 24 / 0.22) 52%, rgb(2 4 24 / 0.22) 82%, var(--noite)), radial-gradient(ellipse 56% 34% at 50% 68%, rgb(2 4 24 / 0.6), transparent); }
-.com-vitrine .etapa-cena { background: none; }
-@variant desk { .vitrine::after { background: linear-gradient(90deg, transparent 38%, rgb(2 4 24 / 0.8) 56%, var(--noite) 70%), linear-gradient(var(--noite), transparent 16%, transparent 84%, var(--noite)), radial-gradient(ellipse 24% 48% at 23% 56%, rgb(2 4 24 / 0.62), transparent), linear-gradient(rgb(2 4 24 / 0.2) 0 0); } }
+.parede::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--noite) 25%, rgb(2 4 24 / 0.82) 34%, rgb(2 4 24 / 0.22) 52%, rgb(2 4 24 / 0.22) 82%, var(--noite)), radial-gradient(ellipse 56% 34% at 50% 68%, rgb(2 4 24 / 0.6), transparent); }
+.com-parede .etapa-cena { background: none; }
+@variant desk { .parede::after { background: linear-gradient(90deg, transparent 38%, rgb(2 4 24 / 0.8) 56%, var(--noite) 70%), linear-gradient(var(--noite), transparent 16%, transparent 84%, var(--noite)), radial-gradient(ellipse 24% 48% at 23% 56%, rgb(2 4 24 / 0.62), transparent), linear-gradient(rgb(2 4 24 / 0.2) 0 0); } }
+
+/* no Converter, no computador, o texto fica à esquerda: véu espelhado */
+@variant desk { .etapa:not(.invertida) .parede::after { background: linear-gradient(270deg, transparent 38%, rgb(2 4 24 / 0.8) 56%, var(--noite) 70%), linear-gradient(var(--noite), transparent 16%, transparent 84%, var(--noite)), radial-gradient(ellipse 24% 48% at 73% 56%, rgb(2 4 24 / 0.62), transparent), linear-gradient(rgb(2 4 24 / 0.2) 0 0); } }
+
+/* ---------- Conectar: o que as pesquisas mostram ---------- */
+.estudos { position: relative; padding: 52px var(--lado) 60px; background: radial-gradient(ellipse 90% 40% at 50% 34%, rgb(10 77 255 / 0.16), transparent); }
+.estudos h3 { font-size: clamp(1.8rem, 8.2vw, 3rem); }
+.eixos { display: grid; gap: 34px; margin-top: 28px; }
+.eixo { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.eixo h4 { display: flex; align-items: center; gap: 0.8em; margin-bottom: 2px; font-size: 1.02rem; font-weight: 500; letter-spacing: -0.01em; color: #ff8a3a; }
+.eixo h4::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #fc5f00, #0a4dff 60%, transparent); }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.estudo { display: flex; flex-direction: column; min-width: 0; padding: 22px 20px 8px; border: 1px solid var(--fio); border-radius: 14px; background: rgb(8 16 51 / 0.55); }
+.estudo-menor { padding: 18px 16px 6px; }
+.estudo strong { font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.estudo .numerao { font-size: clamp(3.4rem, 17vw, 5.4rem); }
+.numerao small { font-size: 0.36em; letter-spacing: -0.02em; font-weight: 500; }
+.estudo p { margin-top: 0.75em; font-size: clamp(0.93rem, 3.9vw, 1.2rem); line-height: 1.4; color: #dbe3fa; text-wrap: pretty; }
+.estudo-menor p { font-size: clamp(0.88rem, 3.6vw, 1.1rem); }
+.fonte { display: block; margin-top: auto; padding: 14px 0 12px; font-size: 0.78rem; line-height: 1.45; color: var(--claro); }
+.fonte b { display: block; font-weight: 600; color: #fff; text-decoration: underline; text-decoration-color: rgb(126 170 255 / 0.6); text-underline-offset: 3px; }
+.fonte:hover b { text-decoration-color: #fff; }
+.fatores { display: grid; gap: 11px; margin-top: 20px; font-size: clamp(0.84rem, 3.6vw, 1.05rem); line-height: 1.2; }
+.fatores > div { display: grid; grid-template-columns: 6.6em 1fr; align-items: center; }
+.fatores dt { color: var(--claro); }
+.fatores dd { display: flex; align-items: center; gap: 0.6em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fatores i { width: calc((100% - 3.2em) * var(--v)); height: 14px; border-radius: 3px; background: rgb(126 170 255 / 0.5); transform-origin: 0 0; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 0.12s); }
+.fatores > div:first-child :is(dt, dd) { color: #fff; }
+.fatores > div:first-child i { height: 24px; background: linear-gradient(90deg, #fc5f00, #ff7d2e); }
+.estudos:not([data-visto]) .fatores i { transform: scaleX(0); }
+/* proporção: cada bloco vale uma vez o crescimento das menos digitais; o quarto não fecha ("quase") */
+.barras { display: grid; gap: 8px; margin-top: 20px; font-size: 0.85rem; line-height: 1.2; color: var(--claro); }
+.barras span:not(:first-child) { margin-top: 8px; }
+.barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 26px; }
+.barra i { background: rgb(126 170 255 / 0.5); border-radius: 3px; transform-origin: 0 0; transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.barra-cheia i { background: linear-gradient(90deg, #fc5f00, #ff7d2e); }
+.barra-cheia i:nth-child(2) { transition-delay: 0.3s; }
+.barra-cheia i:nth-child(3) { transition-delay: 0.6s; }
+.barra-cheia i:nth-child(4) { transition-delay: 0.9s; background: linear-gradient(90deg, #ff7d2e 62%, transparent); }
+.estudos:not([data-visto]) .barra i { transform: scaleX(0); }
+.mostrador { position: relative; width: min(100%, 220px); aspect-ratio: 1; margin-inline: auto; }
+.mostrador svg { display: block; width: 100%; height: 100%; }
+.mostrador line { stroke: rgb(126 170 255 / 0.26); stroke-width: 2.6; stroke-linecap: round; transition: stroke 0.25s calc(var(--i) * 13ms); }
+.estudos[data-visto] .mostrador .acesa { stroke: #4d95ff; }
+.mostrador strong { position: absolute; inset: 0; display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; font-size: clamp(2.1rem, 11vw, 3.6rem); }
+.mostrador small { font-size: 0.5em; font-weight: 500; }
+.nota { margin-top: 18px; font-size: 0.82rem; line-height: 1.4; color: var(--claro); }
+@variant desk {
+  .estudos { display: grid; align-content: center; min-height: 100vh; padding-block: 7vh; background: radial-gradient(ellipse 60% 60% at 30% 55%, rgb(10 77 255 / 0.18), transparent); }
+  .estudos h3 { font-size: clamp(2.1rem, min(3.4vw, 6.4vh), 4.6rem); }
+  .eixos { grid-template-columns: 1fr 1.18fr; gap: 2.4vw; margin-top: 4vh; }
+  .eixo { gap: 1.1vw; }
+  .eixo h4 { font-size: clamp(1rem, 1.15vw, 1.5rem); }
+  .eixo > .estudo { flex: 1 1 auto; padding: 2.8vh 1.8vw 0.8vh; }
+  .estudo .numerao { font-size: clamp(3.2rem, min(5.4vw, 10vh), 7.4rem); }
+  .estudo p { max-width: 24em; font-size: clamp(0.95rem, min(1.15vw, 2.1vh), 1.5rem); }
+  .fatores { flex: 1 1 auto; align-content: space-evenly; margin-top: 2vh; font-size: clamp(0.9rem, min(1.1vw, 2vh), 1.4rem); }
+  .fatores i { height: clamp(14px, 2.4vh, 28px); }
+  .fatores > div:first-child i { height: clamp(24px, 4.4vh, 52px); }
+  .par { gap: 1.1vw; }
+  .estudo-menor { display: grid; grid-template-columns: auto 1fr; column-gap: 1.2vw; align-items: center; padding: 1.8vh 1.2vw; }
+  .estudo-menor .mostrador { grid-row: 1 / 3; }
+  .estudo-menor p { margin-top: 0; font-size: clamp(0.85rem, min(1vw, 1.9vh), 1.3rem); }
+  .estudo-menor .fonte { margin: 0; padding: 1vh 0 0; }
+  .barras { margin-top: 2vh; font-size: clamp(0.85rem, 0.95vw, 1.2rem); }
+  .barra { height: clamp(18px, 2.8vh, 34px); }
+  .mostrador { width: min(8.6vw, 16vh); }
+  .mostrador strong { font-size: min(2.1vw, 3.9vh); }
+  .fonte { padding-top: 2vh; font-size: clamp(0.8rem, 0.85vw, 1.05rem); }
+  .nota { margin-top: 2.6vh; font-size: clamp(0.85rem, 0.9vw, 1.1rem); }
+}
 
 /* ---------- Cenas em volta do mascote (1cqw = 1% da caixa dele) ---------- */
 .mascote[data-bloqueado] .palco { animation: balanco 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
@@ -130,19 +201,6 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 @supports (width: 1cqw) { .mascote > * { --q: 1cqw; } }
 .mascote > * { --beira: calc(var(--q) * 50 - 44vw); }
 @variant desk { .mascote > * { --beira: 1.5%; } }
-
-/* visita -> mensagem -> cliente: uma linha de sinal que acende passo a passo */
-.jornada { position: absolute; left: var(--beira); top: 14%; display: grid; gap: calc(var(--q) * 9); font-size: max(13px, calc(var(--q) * 2.7)); line-height: 1.2; font-weight: 500; text-align: center; }
-.jornada li { position: relative; display: grid; justify-items: center; gap: 0.5em; animation: c-j1 5s infinite; }
-.jornada i { display: grid; place-items: center; width: 3.4em; height: 3.4em; border: 1px solid var(--fio); border-radius: 10px; background: #081033; color: #8fc0ff; }
-.jornada li + li::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + var(--q) * 1.5); width: 1px; height: calc(var(--q) * 6); background: linear-gradient(#6fb0ff, #fc5f00); transform-origin: 0 0; animation: c-fio 5s infinite; }
-.jornada li:nth-child(2) { animation-name: c-j2; }
-.jornada li:nth-child(3) { animation-name: c-j3; }
-.jornada li:nth-child(3) i { border-color: #fc5f00; color: #ff8a3a; }
-@keyframes c-j1 { 0%, 4%, 100% { opacity: 0.25; } 12%, 95% { opacity: 1; } }
-@keyframes c-j2 { 0%, 28%, 100% { opacity: 0.25; } 36%, 95% { opacity: 1; } }
-@keyframes c-j3 { 0%, 52%, 100% { opacity: 0.25; } 60%, 95% { opacity: 1; } }
-@keyframes c-fio { 0%, 2% { transform: scaleY(0); } 30%, 100% { transform: scaleY(1); } }
 
 /* ---------- Contato ---------- */
 .contato { position: relative; display: flex; flex-direction: column; min-height: calc(var(--sv) * 100); padding-top: 64px; overflow: hidden; border-top: 1px solid var(--linha); }

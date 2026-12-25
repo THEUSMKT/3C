@@ -96,68 +96,6 @@ export function Rede({ desenho }: { desenho: RefObject<Desenho | null> }) {
   return <canvas ref={ref} aria-hidden className="absolute inset-0 h-full w-full" />
 }
 
-/** Seleção com alças, de programa de criação, em volta da peça que está entrando */
-const Alcas = () => (
-  <span className="alcas">
-    <i />
-    <i />
-    <i />
-    <i />
-  </span>
-)
-
-/** CRIAR: a página sendo montada, bloco por bloco, na ponta do dedo dele. */
-export function Editor() {
-  return (
-    <div className="editor" aria-hidden>
-      <div className="editor-barra">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="editor-corpo">
-        <div className="ed-vaga ed-larga">
-          <div className="ed-topo">
-            <b />
-            <b />
-            <em />
-            <u />
-          </div>
-          <Alcas />
-        </div>
-        <div className="ed-vaga">
-          <div className="ed-texto">
-            <b />
-            <b />
-            <b />
-          </div>
-          <Alcas />
-        </div>
-        <div className="ed-vaga">
-          <div className="ed-foto">
-            <svg viewBox="0 0 60 44" preserveAspectRatio="xMidYMid slice">
-              <circle cx="44" cy="12" r="5.500" fill="#fc5f00" />
-              <path d="M0 44 20 17l14 17 8-9 18 19Z" fill="#2f5fd0" />
-            </svg>
-          </div>
-          <Alcas />
-        </div>
-        <div className="ed-vaga ed-larga">
-          <div className="ed-botao">
-            <b />
-          </div>
-          <Alcas />
-        </div>
-      </div>
-      <div className="editor-cursor">
-        <svg viewBox="0 0 24 24">
-          <path d="M4 3 20 10.500l-7 2.300L10.300 20 4 3Z" fill="#fc5f00" stroke="#fff" strokeWidth="1.400" strokeLinejoin="round" />
-        </svg>
-      </div>
-    </div>
-  )
-}
-
 const PASSOS: [NomeIcone, string][] = [
   ['visita', 'Visita'],
   ['mensagem', 'Mensagem'],

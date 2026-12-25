@@ -1,10 +1,11 @@
 import { useRef } from 'react'
 import type { RefObject } from 'react'
 import { useVisto } from '../movimento'
-import { Editor, Jornada, Rede } from './Cenas'
+import { Jornada, Rede } from './Cenas'
 import type { Desenho } from './Cenas'
 import Mascote from './Mascote'
 import Simbolo from './Simbolo'
+import Vitrine from './Vitrine'
 
 const ETAPAS = [
   {
@@ -32,7 +33,8 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
   const rede: RefObject<Desenho | null> = useRef(null)
   useVisto(ref, 0.25)
   return (
-    <section ref={ref} className={`etapa ${indice % 2 ? 'invertida' : ''}`}>
+    <section ref={ref} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'criar' ? 'com-vitrine' : ''}`}>
+      {e.clipe === 'criar' && <Vitrine />}
       <div className="etapa-texto">
         <span className="numero" aria-hidden>
           0{indice + 1}
@@ -46,7 +48,7 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
           alt={e.alt}
           larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) min(66vh, 40vw), min(40vh, 82vw)"
           className="etapa-mascote"
-          atras={e.clipe === 'conectar' ? <Rede desenho={rede} /> : e.clipe === 'criar' ? <Editor /> : <Jornada />}
+          atras={e.clipe === 'conectar' ? <Rede desenho={rede} /> : e.clipe === 'converter' ? <Jornada /> : undefined}
           aoTempo={e.clipe === 'conectar' ? (t) => rede.current?.(t) : undefined}
         />
       </div>

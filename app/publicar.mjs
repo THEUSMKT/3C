@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const dist = fileURLToPath(new URL('./dist/', import.meta.url))
 const raiz = fileURLToPath(new URL('../', import.meta.url))
-for (const pasta of ['assets', 'mascote', 'marca']) rmSync(raiz + pasta, { recursive: true, force: true })
+for (const pasta of ['assets', 'mascote', 'marca', 'sites']) rmSync(raiz + pasta, { recursive: true, force: true })
 cpSync(dist, raiz, { recursive: true })
 writeFileSync(raiz + '.nojekyll', '')
 console.log('Site copiado para a raiz do repositório.')

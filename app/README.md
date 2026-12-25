@@ -12,3 +12,4 @@ Esta pasta contém o código. Não edite os arquivos da raiz à mão: eles são 
 - **Fonte**: Sora (livre, licença OFL), servida pelo próprio site.
 - **Mascote**: `public/mascote/` tem cada clipe em 3 tamanhos, em H.264 e AV1 (cor à esquerda, transparência à direita). `src/components/Mascote.tsx` escolhe o tamanho pelos pixels reais da tela. Para regravar, ver `mascote-render/`.
 - **Animação da marca**: `src/components/Simbolo.tsx`, feita em código com o desenho oficial recortado em vetor (`marca-recorte/`).
+- **Parede de sites (Criar)**: `src/components/Vitrine.tsx` com as páginas de `public/sites/`. Ver `sites-render/`.

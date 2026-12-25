@@ -14,4 +14,4 @@ Esta pasta contém o código. Não edite os arquivos da raiz à mão: eles são 
 - **Animação da marca**: `src/components/Simbolo.tsx`, feita em código com o desenho oficial recortado em vetor (`marca-recorte/`).
 - **Parede de sites (Criar)**: `src/components/Vitrine.tsx` com as páginas de `public/sites/`. Ver `sites-render/`.
 - **Parede de conversas (Converter)**: `src/components/Conversas.tsx`; as falas ficam na lista CONVERSAS. As duas paredes usam o motor `src/parede.ts`.
-- **Estudos (Conectar)**: `src/components/Estudos.tsx`, com fonte, ano e link de cada número.
+- **Estudos (Conectar)**: `src/components/Estudos.tsx`, com fonte, ano e link de cada número, dentro do carrossel `Carrossel.tsx`.

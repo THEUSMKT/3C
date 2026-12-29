@@ -23,7 +23,7 @@ type Props = {
 const TAMANHOS: Tamanho[] = ['p', 'm', 'g']
 
 /** Arquivo que cobre os pixels físicos da tela. Folga de 10% (20% nas telas de celular, bem mais densas) não se percebe. */
-function tamanhoIdeal(c: Clipe, lado: number): Tamanho {
+export function tamanhoIdeal(c: Clipe, lado: number): Tamanho {
   const rede = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
   if (rede?.saveData || /2g|3g/.test(rede?.effectiveType ?? '')) return 'p'
   const dpr = devicePixelRatio || 1

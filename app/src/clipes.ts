@@ -17,7 +17,9 @@ const recorte = (x: number, l: number, a: number, base: number): [number, number
 const BASE = { p: 825, m: 1200, g: 1575 }
 
 export const CLIPES = {
-  hero: { dur: 10, ini: 31 / 30, recorte: recorte(0.1061, 1088, 1328, 1440), base: { p: 900, m: 1440, g: 1800 } },
+  // entrada toca uma vez; hero é o laço que vem em seguida, com o mesmo recorte
+  entrada: { dur: 3.8, ini: 0, recorte: [0.185, 0.02, 0.76, 0.98], base: { p: 800, m: 1200, g: 1600 } },
+  hero: { dur: 8, ini: 0, recorte: [0.185, 0.02, 0.76, 0.98], base: { p: 800, m: 1200, g: 1600 } },
   conectar: { dur: 5, ini: 20 / 30, recorte: recorte(0.11083, 928, 1024, 1200), base: BASE },
   criar: { dur: 6, ini: 120 / 30, recorte: recorte(0.1171, 688, 1040, 1200), base: BASE },
   converter: { dur: 5, ini: 110 / 30, recorte: recorte(0.28375, 672, 1088, 1200), base: BASE },

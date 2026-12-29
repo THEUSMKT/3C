@@ -8,11 +8,13 @@ Esta pasta contém o código. Não edite os arquivos da raiz à mão: eles são 
     npm run dev      # ver no computador
     npm run build    # gera e copia o site pronto para a raiz
 
-- **Destino dos botões** (Instagram, WhatsApp...): `src/config.ts`, constante `LINK_CONTATO`.
+- **Destino dos botões** (WhatsApp): `src/config.ts`, constante `LINK_CONTATO`. Instagram: `LINK_PERFIL`.
 - **Fonte**: Sora (livre, licença OFL), servida pelo próprio site.
+- **Abertura**: `src/components/Abertura.tsx`. O mascote entra uma vez por visita (clipe `entrada`), aponta para o cartão e fica no laço (`hero`). O cartão abre os estudos em `Painel.tsx`.
+- **Passos**: `src/components/Caminho.tsx` (barra de progresso, "Próximo") e `Significado.tsx` (conteúdo dos quatro passos).
 - **Mascote**: `public/mascote/` tem cada clipe em 3 tamanhos, em H.264 e AV1 (cor à esquerda, transparência à direita). `src/components/Mascote.tsx` escolhe o tamanho pelos pixels reais da tela. Para regravar, ver `mascote-render/`.
 - **Animação da marca**: `src/components/Simbolo.tsx`, feita em código com o desenho oficial recortado em vetor (`marca-recorte/`).
 - **Parede de sites (Criar)**: `src/components/Vitrine.tsx` com as páginas de `public/sites/`. Ver `sites-render/`.
 - **Parede de conversas (Converter)**: `src/components/Conversas.tsx`; as falas ficam na lista CONVERSAS. As duas paredes usam o motor `src/parede.ts`.
-- **Estudos (Conectar)**: `src/components/Estudos.tsx`, com fonte, ano e link de cada número, dentro do carrossel `Carrossel.tsx`.
+- **Estudos (painel da abertura)**: `src/components/Estudos.tsx`, com fonte, ano e link de cada número, dentro do carrossel `Carrossel.tsx`.
 - **Sócios**: `src/components/Equipe.tsx` com as fotos de `public/equipe/` (3:4, sem metadados). Os originais não ficam aqui: o repositório é público.

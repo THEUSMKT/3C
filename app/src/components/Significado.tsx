@@ -1,10 +1,12 @@
-import { Fragment, useRef } from 'react'
+import { useRef } from 'react'
 import type { RefObject } from 'react'
 import { useVisto } from '../movimento'
+import Caminho, { PASSOS, Proximo } from './Caminho'
 import { Rede } from './Cenas'
 import type { Desenho } from './Cenas'
 import Conversas from './Conversas'
-import Estudos from './Estudos'
+import Entrega from './Entrega'
+import Equipe from './Equipe'
 import Mascote from './Mascote'
 import Simbolo from './Simbolo'
 import Vitrine from './Vitrine'
@@ -30,18 +32,22 @@ const ETAPAS = [
   },
 ] as const
 
+const Numero = ({ n }: { n: number }) => (
+  <span className="numero">
+    Passo {n} de {PASSOS.length}
+  </span>
+)
+
 function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: number }) {
   const ref = useRef<HTMLElement>(null)
   const rede: RefObject<Desenho | null> = useRef(null)
   useVisto(ref, 0.25)
   return (
-    <section ref={ref} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'conectar' ? '' : 'com-parede'}`}>
+    <section ref={ref} id={`passo-${indice + 1}`} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'conectar' ? '' : 'com-parede'}`}>
       {e.clipe === 'criar' && <Vitrine />}
       {e.clipe === 'converter' && <Conversas />}
       <div className="etapa-texto">
-        <span className="numero" aria-hidden>
-          0{indice + 1}
-        </span>
+        <Numero n={indice + 1} />
         <h3>{e.palavra}</h3>
         <p className="linha">{e.linha}</p>
       </div>
@@ -55,23 +61,30 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
           aoTempo={e.clipe === 'conectar' ? (t) => rede.current?.(t) : undefined}
         />
       </div>
+      <Proximo para={`passo-${indice + 2}`} nome={PASSOS[indice + 1]} />
     </section>
   )
 }
 
 export default function Significado() {
   return (
-    <>
-      <section className="nome">
-        <h2>Três passos até o seu cliente.</h2>
-        <Simbolo />
-      </section>
+    <Caminho>
       {ETAPAS.map((e, i) => (
-        <Fragment key={e.palavra}>
-          <Etapa etapa={e} indice={i} />
-          {e.clipe === 'conectar' && <Estudos />}
-        </Fragment>
+        <Etapa key={e.palavra} etapa={e} indice={i} />
       ))}
-    </>
+      {/* Passo 4: as três fitas se unem no 3C, o que a pessoa recebe e quem faz */}
+      <div id="passo-4">
+        <section className="nome">
+          <div>
+            <Numero n={4} />
+            <h2>A gente faz com você.</h2>
+          </div>
+          <Simbolo />
+        </section>
+        <Entrega />
+        <Equipe />
+        <Proximo para="contato" nome="Diagnóstico grátis" />
+      </div>
+    </Caminho>
   )
 }

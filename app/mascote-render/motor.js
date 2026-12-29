@@ -73,9 +73,9 @@ const fala=t=>{for(const s of VS)if(t>=s[0]&&t<s[1])return s[2];return null};
 const CH={pel:[2.6,.58,-.6],pelR:[2.4,.6,-.3],sp:[2.7,.55,-.7],hd:[3.1,.55,-.5],wind:[3,1,0],hsz:[4,.7,-.5],tilt:[2.4,.62,-.2],aL:[3,.55,-.3],aR:[2.8,.55,-.3],aLr:[3,.6,0],aRr:[3,.6,0],st:[3,.8,0],sq:[4.2,.42,0]};
 const DEF={pel:[0,0,0],pelR:[0,0,0],sp:[0,0,0],hd:[0,0,0],wind:[0,0,0],hsz:[1,1],tilt:[0,0,0],aL:[.40,-2.95,-.35],aR:[.40,-2.55,.55],aLr:[8,30,0],aRr:[8,20,0],st:[.66,.08],sq:[1]};
 const LAG={sp:.02,hd:.045,hsz:.02};let SM,tN=0;
-const WQ=f=>Math.max(1,Math.round(f*CENA.D/6.283185))*6.283185/CENA.D;const lastK=(t,ch)=>{const D=CENA.D;t=((t%D)+D)%D;let v,z;for(const q of CENA.K){if(q[ch]===undefined)continue;z=q[ch];if(q.t<=t)v=q[ch]}return v??z};
+const WQ=f=>Math.max(1,Math.round(f*CENA.D/6.283185))*6.283185/CENA.D;const lastK=(t,ch)=>{const D=CENA.D;if(CENA.E){if(t<CENA.E){let v;for(const q of CENA.KI)if(q[ch]!==undefined&&q.t<=t)v=q[ch];return v}t-=CENA.E}t=((t%D)+D)%D;let v,z;for(const q of CENA.K){if(q[ch]===undefined)continue;z=q[ch];if(q.t<=t)v=q[ch]}return v??z};
 const pol=p=>{const l=V.len(p);return[p[0]/l*2,p[1]/l*2,p[2]/l*2,l]};
-function rootAt(t){t=((t%CENA.D)+CENA.D)%CENA.D;const r={x:0,y:0,z:0,yaw:0,run:0,air:0,...CENA.root(t)};for(const j of CENA.J||[])if(t>=j.a&&t<=j.b){const s=(t-j.a)/(j.b-j.a);r.y+=j.h*4*s*(1-s);r.air=Math.max(r.air,sst(0,.09,t-j.a)*sst(0,.07,j.b-t));r.J=j;r.js=s}return r}
+function rootAt(t){if(!CENA.E)t=((t%CENA.D)+CENA.D)%CENA.D;const r={x:0,y:0,z:0,yaw:0,run:0,air:0,...CENA.root(t)};for(const j of CENA.J||[])if(t>=j.a&&t<=j.b){const s=(t-j.a)/(j.b-j.a);r.y+=j.h*4*s*(1-s);r.air=Math.max(r.air,sst(0,.09,t-j.a)*sst(0,.07,j.b-t));r.J=j;r.js=s}return r}
 function initSim(){CENA.K.sort((a,b)=>a.t-b.t);CENA.CAM.sort((a,b)=>a.t-b.t);CENA.EX.sort((a,b)=>a[0]-b[0]);tN=0;SM={s:{},ph:0,air:new Spring([rootAt(0).air],5,1,0),run:0,tk:0};corte(0);CL.P=null}
 function corte(t){const S=SM.s;for(const c in CH){const v=lastK(t+.001,c)??DEF[c];S[c]=new Spring(v,...CH[c])}for(const a of['L','R']){const A=lastK(t+.001,a)??arm('baixo');S[a]={p:new Spring(pol(A.p),3.1,.60,-.75),f:new Spring(V.norm(A.f),3.0,.58,-.3),n:new Spring(V.norm(A.n),3.4,.65,0),e:new Spring(V.norm(A.e),2.5,.8,0),c:new Spring(A.c,4.2,.62,-.2)}}
  SM.ft=null;SM.fv=null;SM.air.snap([rootAt(t+.001).air]);SM.rp=null;CL.P=null;SM.fo=null}
@@ -86,8 +86,8 @@ function pes(q,r,st,T,t){const c=Math.cos(r.yaw*D2R),s=Math.sin(r.yaw*D2R),loc=(
   else if(f.k>=1){const d=Math.hypot(des[a][0]-f.p[0],des[a][1]-f.p[1]),dy=Math.abs(((r.yaw-f.y+540)%360)-180);const e=Math.hypot(des[a=='L'?'R':'L'][0]-o.p[0],des[a=='L'?'R':'L'][1]-o.p[1]);if((d>.30||dy>22)&&o.k>.55&&(d>=e-.02||o.k<1)){f.f=f.p;f.fy=f.y;f.k=0;f.h=.22+.22*Math.min(d,2);f.d=clamp(.30-d*.04,.17,.3)}}
   if(f.k<1){f.k=Math.min(1,f.k+T/f.d);const vx=SM.vx*.10,vz=SM.vz*.10,u=EA.io(f.k),g=[des[a][0]+vx,des[a][1]+vz];f.p=[mix(f.f[0],g[0],u),mix(f.f[1],g[1],u)];f.y=mix(f.fy,r.yaw,u)}
   const b=back(f.p),sg=a=='L'?1:-1;let X=b[0]*sg,Z=b[1],Y=f.k<1?Math.sin(Math.PI*f.k)*f.h:0,pt=f.k<1?(f.k<.45?1:-1)*Math.sin(Math.PI*clamp(f.k<.45?f.k/.45:(f.k-.45)/.55))*16:0,yw=18+clamp((((f.y-r.yaw)+540)%360-180)*sg,-50,50);
-  if(run>.02){const u=(SM.ph+(a=='L'?0:.5))%1,S=r.stride||1.35;let z,y,p;if(u<.42){const k=u/.42;z=mix(S*.75,-S,k);y=0;p=k>.6?(k-.6)*70:-14*(1-k*4>0?1-k*4:0)}else{const k=(u-.42)/.58;z=mix(-S,S*.75,EA.io(k));y=Math.sin(Math.PI*Math.pow(k,.8))*1.15;p=mix(38,-14,k)}X=mix(X,.42,run);Y=mix(Y,y,run);Z=mix(Z,z,run);pt=mix(pt,p,run);yw=mix(yw,6,run)}
-  q['f'+a]=[X,Y,Z];q['f'+a+'r']=[yw,pt,0]}}
+  if(run>.02){const u=(SM.ph+(a=='L'?0:.5))%1,S=r.stride||1.35;let z,y,p;if(u<.42){const k=u/.42;z=mix(S*.75,-S,k);y=0;p=k>.6?(k-.6)*70:-14*(1-k*4>0?1-k*4:0)}else{const k=(u-.42)/.58;z=mix(-S,S*.75,EA.io(k));y=Math.sin(Math.PI*Math.pow(k,.8))*1.15;p=mix(38,-14,k)}X=mix(X,.42,run);Y=mix(Y,y*(r.lift??1),run);Z=mix(Z,z,run);pt=mix(pt,p,run);yw=mix(yw,6,run)}
+  if(CENA.passo)Y+=CENA.passo(a,t);q['f'+a]=[X,Y,Z];q['f'+a+'r']=[yw,pt,0]}}
 function substep(t,T,doCloth){for(const c of CENA.cortes||[])if(t>=c&&t-T<c)corte(c);
  const S=SM.s,q=pose({}),g={};for(const c in CH)g[c]=[...S[c].step(lastK(Math.max(t-(LAG[c]||0),0),c)??DEF[c],T)];
  const r=rootAt(t),r0=rootAt(Math.max(t-.02,0)),r1=rootAt(t+.02);let vx=(r1.x-r0.x)/.04,vy=(r1.y-r0.y)/.04,vz=(r1.z-r0.z)/.04;if(Math.hypot(vx,vy,vz)>60)vx=vy=vz=0;SM.vx=vx;SM.vz=vz;SM.r=r;
@@ -112,8 +112,8 @@ function substep(t,T,doCloth){for(const c of CENA.cortes||[])if(t>=c&&t-T<c)cort
 const CD={at:[0,5.4,0],vh:14,yaw:0,pitch:3,roll:0,fov:.55,fol:[0,0,0],f:1.3};
 function stepCam(t,T){let i=0;const C=CENA.CAM;while(i<C.length-1&&C[i+1].t<=t)i++;let c=SM.cm;if(SM.ci!==i){const base=(C[i].cut||!c)?{...CD}:c;c=SM.cm={...base,...C[i]};SM.ci=i;const v=[...c.at,Math.log(c.vh),c.yaw,c.pitch,c.roll,c.fov,...c.fol];if(C[i].cut||!SM.cam){const w=[...v];w[3]+=c.zin??.05;SM.cam=new Spring(w,c.f,.95,0);SM.fo=null}else SM.cam.set(c.f,.95,0)}
  const v=[...c.at,Math.log(c.vh*Math.exp(-(c.push||0)*(t-c.t))),c.yaw+(c.dyaw||0)*(t-c.t),c.pitch,c.roll,c.fov,...c.fol];SM.cv=[...SM.cam.step(v,T)];const r=SM.r,p=[r.x,r.y,r.z];if(!SM.fo)SM.fo=new Spring(p,2.2,1,0);SM.fp=[...SM.fo.step(p,T)]}
-const EY_R=0;function stepFace(t,T){let i=0;const E=CENA.EX;const tm=t%CENA.D;while(i<E.length-1&&E[i+1][0]<=tm)i++;const e=E[i],x=e[4]||{},f=FACE({olhos:e[1],olhoR:e[2],boca:e[3],...x});let m=[...f.mouth];const v=fala(t);if(v)m=[...VIS[v],0];
- let bl=1;for(const d of CENA.pisca.map(b=>Math.abs(tm-b)))if(d<.09)bl=Math.min(bl,sst(.015,.09,d));f.eyeB[0][1]*=bl;f.eyeB[1][1]*=bl;
+const EY_R=0;function stepFace(t,T){let i=0;const ent=CENA.E&&t<CENA.E,E=ent?CENA.EXI:CENA.EX;const tm=ent?t:CENA.E?(t-CENA.E)%CENA.D:t%CENA.D;while(i<E.length-1&&E[i+1][0]<=tm)i++;const e=E[i],x=e[4]||{},f=FACE({olhos:e[1],olhoR:e[2],boca:e[3],...x});let m=[...f.mouth];const v=fala(t);if(v)m=[...VIS[v],0];
+ let bl=1;for(const d of (ent?CENA.piscaI:CENA.pisca).map(b=>Math.abs(tm-b)))if(d<.09)bl=Math.min(bl,sst(.015,.09,d));f.eyeB[0][1]*=bl;f.eyeB[1][1]*=bl;
  const tg=[...f.eyeA[0],...f.eyeA[1],...f.eyeB[0],...f.eyeB[1],...m,...f.look];if(!SM.fv)SM.fv=tg;SM.fv=SM.fv.map((a,i)=>a+(tg[i]-a)*Math.min(1,(i<8?22:i<16?(i%4==1?60:20):i<20?26:12)*T));const F=SM.fv;SM.face={eyeA:[F.slice(0,4),F.slice(4,8)],eyeB:[F.slice(8,12),F.slice(12,16)],mouth:F.slice(16,20),look:F.slice(20,22),power:1}}
 function advance(to){while(tN<=to){const T=1/(FPS*STP);for(let s=0;s<STP;s++){const t=Math.max((tN+(s+1-STP)/STP)/FPS,0);substep(t,T,s%2==1);stepCam(t,T);stepFace(t,T)}tN++}}
 // ---------- legendas

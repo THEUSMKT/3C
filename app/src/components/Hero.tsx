@@ -1,9 +1,29 @@
-import { ARROBA, LINK_PERFIL } from '../config'
+import { useEffect, useState } from 'react'
+import Abertura from './Abertura'
 import Botao from './Botao'
-import Mascote from './Mascote'
+import { Rolar } from './Caminho'
+import Estudos from './Estudos'
+import Icone from './Icones'
+import Instagram from './Instagram'
+import Painel from './Painel'
 import Pulsos from './Pulsos'
 
+const Acoes = ({ className }: { className: string }) => (
+  <div className={`acoes ${className}`}>
+    <Rolar para="passo-1" className="botao botao-desce">
+      Saiba mais
+      <Icone nome="seta" className="rotate-90" />
+    </Rolar>
+    <Botao curto className="botao-vazado" />
+  </div>
+)
+
 export default function Hero() {
+  const [aberto, setAberto] = useState(false)
+  useEffect(() => {
+    // recarregou com o painel aberto: a marca no histórico não vale mais
+    if (history.state?.painel) history.replaceState({ ...history.state, painel: undefined }, '')
+  }, [])
   return (
     <section className="hero">
       <div className="malha" aria-hidden>
@@ -11,25 +31,22 @@ export default function Hero() {
       </div>
       <header className="topo">
         <img src="./marca/simbolo.webp" alt="3C" width={256} height={248} />
-        <a href={LINK_PERFIL} target="_blank" rel="noopener">
-          {ARROBA}
-        </a>
+        <Instagram />
       </header>
       <div className="hero-texto">
         <h1>Mais clientes para&nbsp;a&nbsp;sua empresa.</h1>
         <p className="linha">Sites, redes sociais e marketing.</p>
-        <Botao className="so-desk" />
+        <Acoes className="so-desk" />
       </div>
-      <Mascote
-        clipe="hero"
-        prioridade
-        larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) min(70vh, 41vw), min(44vh, 88vw)"
-        alt="Mascote da 3C, um robô de casaco preto e laranja com o símbolo da 3C no peito, acenando"
-        className="hero-mascote"
-      />
-      <div className="hero-base so-cel">
-        <Botao />
+      <div className="hero-palco">
+        <Abertura pausado={aberto} aoAbrir={() => setAberto(true)} />
       </div>
+      <Acoes className="hero-base so-cel" />
+      {aberto && (
+        <Painel titulo="estudos-titulo" aoFechar={() => setAberto(false)}>
+          <Estudos />
+        </Painel>
+      )}
     </section>
   )
 }

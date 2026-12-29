@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useVisto } from '../movimento'
+import Botao from './Botao'
 import Carrossel from './Carrossel'
 
 const MARCAS = 100
@@ -44,7 +45,7 @@ function Estudo({ eixo, className = '', children }: { eixo: string; className?: 
   useVisto(ref, 0.45)
   return (
     <figure ref={ref} className={`estudo ${className}`}>
-      <h4>{eixo}</h4>
+      <h3>{eixo}</h3>
       {children}
     </figure>
   )
@@ -66,8 +67,8 @@ const FATORES: [string, number][] = [
  */
 export default function Estudos() {
   return (
-    <section className="estudos">
-      <h3>O que os estudos mostram.</h3>
+    <div className="estudos">
+      <h2 id="estudos-titulo">O que os estudos mostram.</h2>
       <Carrossel nome="Estudos">
         <Estudo eixo="Marketing bem feito">
           <figcaption>
@@ -126,7 +127,7 @@ export default function Estudos() {
           </figcaption>
           <Fonte href="https://blog.opinionbox.com/pesquisa-whatsapp-no-brasil/" nome="Opinion Box" dados="Brasil, jul. 2026" />
         </Estudo>
-        <Estudo eixo="Presença digital" className="estudo-anel">
+        <Estudo eixo="Presença digital" className="estudo-anel estudo-final">
           <Mostrador valor={73} />
           <figcaption>
             <p>dos pequenos negócios vendem online.</p>
@@ -136,9 +137,10 @@ export default function Estudos() {
             nome="Sebrae"
             dados="Brasil, fev./mar. 2026"
           />
+          <Botao />
         </Estudo>
       </Carrossel>
       <p className="nota">Pesquisas de mercado, não resultados da 3C.</p>
-    </section>
+    </div>
   )
 }

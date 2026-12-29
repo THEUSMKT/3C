@@ -1,5 +1,5 @@
-import { ARROBA, LINK_PERFIL } from '../config'
 import Botao from './Botao'
+import Instagram from './Instagram'
 import Mascote from './Mascote'
 
 export default function Contato() {
@@ -9,9 +9,7 @@ export default function Contato() {
       <div className="contato-texto">
         <h2>Vamos falar da sua empresa?</h2>
         <Botao />
-        <a href={LINK_PERFIL} target="_blank" rel="noopener" className="perfil">
-          Instagram {ARROBA}
-        </a>
+        <Instagram />
       </div>
       <div className="contato-cena">
         <Mascote

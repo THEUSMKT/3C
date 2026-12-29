@@ -1,19 +1,29 @@
 // Clipes em loop do mascote para o site. O personagem (malhas, materiais, rosto, simbolo) vem intacto do kit.
 const A=(n,o)=>arm(n,o),sorri={},R0=()=>({x:0,y:0,z:0,yaw:0});
+// entrada do HERO: de onde espia, e quando comeca e termina a caminhada
+const PX=-4.25,T0=1.42,T1=2.52,PT={p:[1.24,1.02,.95],f:[.66,.74,.14],n:[-.5,.4,.75]};
+const PONTA={L:A('aponta',PT),R:A('cintura'),pel:[-.08,0,0],pelR:[0,0,3],sp:[-5,8,-4],hd:[-7,16,-6],wind:[-8,0,-3],st:[.66,.08],sq:[1]};
+const posX=t=>rootAt(t).x;
 const CLIPES={
- // HERO: 10 s, seis poses diferentes
- hero:{D:10,cam:{at:[0,6.75,0],vh:8.1,fov:.5,pitch:2},pisca:[1.75,4.1,5.4,8.9],
-  K:[{t:0,L:A('cintura'),R:A('aceno',{p:[1.02,1.0,.95]}),pel:[.12,0,0],pelR:[0,0,-4],sp:[-2,0,5],hd:[2,-4,10],wind:[-10,0,-4]},
-     {t:2.0,R:A('apresenta',{p:[1.05,.12,1.10],f:[.50,.82,.30]}),L:A('cintura'),pel:[.12,0,0],pelR:[0,0,-4],sp:[-2,-10,3],hd:[0,-16,6]},
-     {t:3.7,L:A('apresenta',{p:[1.05,.12,1.10],f:[.50,.82,.30]}),R:A('cintura'),pel:[-.12,0,0],pelR:[0,0,4],sp:[-2,10,-3],hd:[0,16,-6]},
-     {t:5.3,L:A('cruzaA'),R:A('cruzaB'),pel:[-.06,-.03,0],pelR:[0,0,3],sp:[-6,-4,0],hd:[-3,8,-6],sq:[1]},
-     {t:7.0,L:A('forca'),R:A('forca'),pel:[0,-.12,0],pelR:[4,0,0],sp:[8,0,0],hd:[8,0,0],sq:[.95]},
-     {t:7.25,L:A('forca',{p:[.95,.55,.8]}),R:A('forca',{p:[.95,.55,.8]}),pel:[0,.06,0],pelR:[0,0,0],sp:[-6,0,0],hd:[-9,0,3],sq:[1.04]},
-     {t:7.7,L:A('forca'),R:A('forca'),pel:[0,-.05,0],sp:[2,3,0],hd:[2,3,-4],sq:[1]},
-     {t:8.0,L:A('forca',{p:[.95,.55,.8]}),R:A('forca',{p:[.95,.55,.8]}),pel:[0,.05,0],sp:[-5,-3,0],hd:[-7,-3,5]},
-     {t:8.6,L:A('cintura'),R:A('junta',{p:[.7,-.6,1.2]}),pel:[.05,0,0],sp:[0,0,2],hd:[2,0,4]}],
-  EX:[[0,'feliz','padrao','riso'],[1.0,'feliz','feliz','riso'],[2.0,'padrao','padrao','sorriso',{look:[-.5,.1]}],[3.7,'padrao','padrao','riso',{look:[.5,.1]}],[5.3,'padrao','padrao','lado',{oculos:1}],[7.0,'animado','animado','riso'],[8.6,'feliz','feliz','sorriso']],
-  pose(q,t){const u=t%10,w=sst(.15,.4,u)*sst(1.95,1.7,u),o=Math.sin(u*6.283*2.2);q.R.p[0]+=.13*o*w;q.R.f=V.norm([q.R.f[0]+.30*Math.sin(u*6.283*2.2-.5)*w,q.R.f[1],q.R.f[2]])}},
+ // HERO: entrada (0 a E, toca uma vez) e laco (E em diante, periodo D). A camera anda junto com ele: a pagina desloca o desenho por posX(t).
+ hero:{E:3.8,D:8,cam:{at:[0,4.85,0],vh:10.6,fov:.45,pitch:1},
+  root(t){const e=t<.75?mix(-7.4,PX,1-Math.pow(1-clamp((t-.05)/.6),3)):PX,u=clamp((t-T0)/(T1-T0)),x=e*(1-sst(0,1,u)*.5-u*.5),v=t>T0&&t<T1?-PX*(3*u*(1-u)+.5)/(T1-T0):0;
+   const w=sst(T0-.22,T0+.12,t)*sst(T1+.18,T1-.14,t),S=.72,pk=1-sst(T0-.12,T0+.25,t);
+   return{x,yaw:78*w+14*pk,run:w,cad:Math.max(.9,v*.42/(1.75*S)),stride:S,lift:.52,tz:-20*pk*sst(.05,.55,t)}},
+  passo:(a,t)=>a=='R'?.42*Math.exp(-(((t-2.55)/.075)**2)):0, // o pe direito sai do chao ao virar de frente: nada desliza
+  piscaI:[1.45,2.75],pisca:[1.1,3.4,6.5],
+  KI:[{t:0,L:A('aceno',{p:[1.0,.55,1.15]}),R:A('baixo'),pel:[0,0,0],pelR:[0,0,0],sp:[0,0,0],hd:[0,6,-8],wind:[0,0,0],st:[.66,.08],sq:[1]},
+      {t:.35,L:A('aceno',{p:[1.05,.95,1.05]}),hd:[2,4,-14]},{t:.95,hd:[0,0,6]},
+      {t:1.42,L:A('corre2'),R:A('corre'),sp:[4,-22,0],hd:[0,-44,-4]},
+      {t:2.45,L:A('cintura'),R:A('cintura'),sp:[0,0,0],hd:[0,8,0],pel:[0,-.05,0]},
+      {t:2.62,...PONTA}],
+  EXI:[[0,'padrao','padrao','sorriso',{look:[.3,0]}],[.45,'feliz','feliz','riso'],[1.4,'padrao','padrao','riso'],[2.6,'padrao','padrao','riso',{look:[.5,.35]}],[3.2,'feliz','feliz','riso']],
+  K:[{t:0,...PONTA},{t:.9,hd:[2,-6,5],sp:[-1,2,-2]},{t:1.7,L:A('aponta',{...PT,p:[1.10,.42,1.25]})},{t:1.95,L:A('aponta',PT)},
+     {t:2.9,L:A('cintura'),R:A('cintura'),pel:[.10,-.02,0],pelR:[0,0,-4],sp:[-2,-4,4],hd:[2,-6,6]},
+     {t:4.5,L:A('apresenta',{p:[1.35,.10,1.05],f:[.62,.72,.30]}),pel:[-.10,0,0],pelR:[0,0,4],sp:[-2,8,-3],hd:[-2,14,-6]},
+     {t:6.2,...PONTA}],
+  EX:[[0,'feliz','feliz','riso'],[1.6,'padrao','feliz','riso',{look:[.3,.2]}],[2.9,'padrao','padrao','sorriso'],[4.5,'padrao','padrao','riso',{look:[.5,.2]}],[6.4,'feliz','feliz','riso']],
+  pose(q,t){const w=sst(.4,.6,t)*sst(1.42,1.25,t),o=Math.sin((t-.4)*6.283*2.7);q.L.p[0]+=.20*o*w;q.L.f=V.norm([q.L.f[0]+.48*Math.sin((t-.4)*6.283*2.7-.5)*w,q.L.f[1],q.L.f[2]])}},
  // CONECTAR: abre os bracos, junta as pessoas em volta dele
  conectar:{D:5,cam:{at:[0,5.75,0],vh:11.7,fov:.45,pitch:2},pisca:[1.2,4.0],
   K:[{t:0,L:A('acolhe',{p:[1.65,-.35,.95]}),R:A('acolhe',{p:[1.65,-.35,.95]}),pel:[.1,-.03,0],pelR:[0,0,-4],sp:[-6,4,3],hd:[-2,-5,-7],wind:[-14,0,-5]},
@@ -66,6 +76,6 @@ function texturas(){const az='#0a4dff',la='#ff5a00',nv='#03061c';
 let CAMF;
 let CROP=[0,0,1,1];
 // S = lado da caixa quadrada da camera, em pixels; recorte = [x0,y0,x1,y1] em fracoes dessa caixa
-async function abreClipe(n,S,ss,recorte){CROP=recorte||CROP;const W=Math.round((CROP[2]-CROP[0])*S),Hh=Math.round((CROP[3]-CROP[1])*S);await boot(W,Hh,ss);if(window.INITERR)return window.INITERR;const c=CLIPES[n];TL={fim:1e9,linhas:[]};CENA={CAM:[{t:0,cut:1,...c.cam}],root:R0,props(){},...c};malhas();texturas();initSim();advance(Math.round(CENA.D*FPS)-1);NF=Math.round(CENA.D*FPS);return null}
-function quadro(k,tipo){const n=k+NF;advance(n);const t=n/FPS,c=CENA.cam,d=c.vh/2/Math.tan(c.fov/2),Pi=(c.pitch||0)*D2R;const at=c.at,eye=[at[0],at[1]+Math.sin(Pi)*d,Math.cos(Pi)*d];const rg=SM.rg,[v,ix]=clothMesh();GLR.cloth(v,ix);EXTRA=[];const list=[...rg.list];CENA.props(t,(...a)=>list.push(pr(...a)),(...a)=>list.push(im(...a)),rg);list.push(...EXTRA);
+async function abreClipe(n,S,ss,recorte){CROP=recorte||CROP;const W=Math.round((CROP[2]-CROP[0])*S),Hh=Math.round((CROP[3]-CROP[1])*S);await boot(W,Hh,ss);if(window.INITERR)return window.INITERR;const c=CLIPES[n];TL={fim:1e9,linhas:[]};CENA={CAM:[{t:0,cut:1,...c.cam}],root:R0,props(){},...c};malhas();texturas();initSim();if(!CENA.E)advance(Math.round(CENA.D*FPS)-1);NF=Math.round(CENA.D*FPS);return null}
+function quadro(k,tipo){const n=CENA.E?k:k+NF;advance(n);const t=n/FPS,c=CENA.cam,d=c.vh/2/Math.tan(c.fov/2),Pi=(c.pitch||0)*D2R;const at=[c.at[0]+SM.r.x,c.at[1],c.at[2]],eye=[at[0],at[1]+Math.sin(Pi)*d,Math.cos(Pi)*d];const rg=SM.rg,[v,ix]=clothMesh();GLR.cloth(v,ix);EXTRA=[];const list=[...rg.list];CENA.props(t,(...a)=>list.push(pr(...a)),(...a)=>list.push(im(...a)),rg);list.push(...EXTRA);
  GLR.render({list,face:SM.face,time:t,ringA:0,pulse:0,env:{bloom:CENA.bl??.12,hl:.3},blobs:[[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]]},{fov:c.fov,eye,at,roll:0,crop:CROP,lw:CENA.lw||1.4},{back:fxB,front:fxF});return CV.toDataURL('image/png')}

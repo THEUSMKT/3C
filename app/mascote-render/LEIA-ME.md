@@ -7,3 +7,6 @@ Arquivos para regravar os clipes do mascote. As poses ficam em `loops.js`.
 5. Vídeos (`codec:tamanho:qualidade`), como publicados: `h264:p:25`, `av1:p:43`, `h264:m:28.5`, `av1:m:45`, `h264:g:27`, `av1:g:45`. Ex.: `python3 gera_tudo.py h264:m:28.5`.
 
 Se mudar recorte, tamanho ou duração, atualize também `src/clipes.ts`.
+
+HERO: `entrada` (toca uma vez) e `hero` (laço) saem da mesma cena, nos tamanhos 800, 1200 e 1600: `h264:m:28`, `av1:m:45`, `h264:p:25`, `av1:p:43`, `h264:g:27`, `av1:g:45`.
+Se mexer na caminhada (PX, T0, T1 ou `root` em loops.js), gere de novo a lista POSICAO de `src/components/Abertura.tsx` com `posX(quadro/30)`.

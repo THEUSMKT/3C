@@ -15,7 +15,7 @@ const POSICAO = [
 ]
 const LUGARES: NomeLaco[] = ['hero', 'conectar', 'criar', 'converter', 'junto', 'cta']
 const QUADRO_CARTAO = 51 // o braço chega à posição de apontar (1,7 s)
-const ESPERA_MAXIMA = 2600 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
+const ESPERA_MAXIMA = 3200 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
 // tempos do salto, em segundos do clipe
 const SAI = 0.18
 const POUSA = 0.92
@@ -96,7 +96,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         p = (async () => {
           const base = `./mascote/${n}-${CLIPES[n].base[tamanhoIdeal(CLIPES[n], lugares[lugarDo(n)].lado)]}`
           const url = base + (!semAv1 && (await prefereAv1()) ? '.av1.mp4' : '.mp4')
-          if (n === 'entrada') return url // toca enquanto baixa
           try {
             const r = await fetch(url)
             if (!r.ok) return url
@@ -429,6 +428,34 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       }
     }
 
+    // ---------- vigia: vídeo que congela (rede, iPhone economizando) não pode prender o mascote numa pose
+    let sinal = { t: -1, em: 0, quadro: 0 }
+    const congelado = (v: HTMLVideoElement, agora: number, limiteMs: number) => {
+      // voltou de outra aba ou app: a contagem recomeça
+      if (agora - sinal.quadro > 400 || v.currentTime !== sinal.t) sinal = { t: v.currentTime, em: agora, quadro: agora }
+      sinal.quadro = agora
+      return agora - sinal.em > limiteMs
+    }
+    const vigiar = (agora: number) => {
+      if (guia.ler() !== 'vivo') return
+      if (fase === 'entrada' && !vs.ended && congelado(vs, agora, 700)) {
+        // larga a entrada e segue para o laço apontando
+        vs.pause()
+        cartao.current(true)
+        sinal.em = agora
+        if (proximo > 0) {
+          fase = 'laco'
+          atual = 0
+          partir(proximo)
+        } else comecarEm(0)
+      } else if (fase === 'laco') {
+        const l = lugares[atual]
+        const naTela = l.y - scrollY > 0 && l.y - l.u * ALTURA - scrollY < innerHeight
+        if (!naTela) sinal.em = agora
+        else if (congelado(laco, agora, 2000)) desistir() // fica a imagem parada, já apontando
+      }
+    }
+
     // ---------- ciclo
     const ciclo = (agora: number) => {
       quadro = requestAnimationFrame(ciclo)
@@ -437,6 +464,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         for (const v of [va, vb, vs]) if (!v.paused) v.pause()
         return
       }
+      vigiar(agora)
       if (fase === 'entrada') entrar()
       else if (fase === 'salto') voar(agora)
       else if (fase === 'laco') repousar(agora)

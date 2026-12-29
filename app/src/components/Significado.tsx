@@ -33,12 +33,6 @@ const ETAPAS = [
   },
 ] as const
 
-const Numero = ({ n }: { n: number }) => (
-  <span className="numero">
-    Passo {n} de {PASSOS.length}
-  </span>
-)
-
 function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: number }) {
   const ref = useRef<HTMLElement>(null)
   const rede: RefObject<Desenho | null> = useRef(null)
@@ -54,7 +48,6 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
       {e.clipe === 'criar' && <Vitrine />}
       {e.clipe === 'converter' && <Conversas />}
       <div className="etapa-texto">
-        <Numero n={indice + 1} />
         <h3>{e.palavra}</h3>
         <p className="linha">{e.linha}</p>
       </div>
@@ -83,7 +76,6 @@ export default function Significado() {
       <div id="passo-4">
         <section className="nome">
           <div>
-            <Numero n={4} />
             <h2>A gente faz com você.</h2>
           </div>
           <Simbolo />

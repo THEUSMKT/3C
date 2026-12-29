@@ -34,9 +34,12 @@ export function Proximo({ para, nome }: { para: string; nome: string }) {
   return (
     <Rolar para={para} className="proximo">
       <span>
-        Próximo: <b>{nome}</b>
+        <small>Clique aqui para ver</small>
+        <b>{nome}</b>
       </span>
-      <Icone nome="seta" className="rotate-90" />
+      <i aria-hidden>
+        <Icone nome="seta" className="rotate-90" />
+      </i>
     </Rolar>
   )
 }
@@ -47,7 +50,6 @@ export function Proximo({ para, nome }: { para: string; nome: string }) {
  */
 export default function Caminho({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  const nome = useRef<HTMLSpanElement>(null)
   useRolagem(ref, () => {
     const c = ref.current!
     const barra = c.firstElementChild as HTMLElement
@@ -61,26 +63,22 @@ export default function Caminho({ children }: { children: ReactNode }) {
       barra.style.setProperty(`--p${i}`, limitar((linha - r.top) / alto).toFixed(3))
     })
     barra.toggleAttribute('data-presa', c.getBoundingClientRect().top <= 0)
-    const texto = `Passo ${atual + 1} de ${PASSOS.length}`
     if (barra.dataset.atual !== `${atual}`) {
       barra.dataset.atual = `${atual}`
-      nome.current!.innerHTML = ''
-      nome.current!.append(texto, Object.assign(document.createElement('b'), { textContent: PASSOS[atual] }))
-      barra.querySelectorAll('a').forEach((a, i) => (i === atual ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')))
+      // na última parte, os três ficam acesos
+      barra.querySelectorAll('a').forEach((a, i) => (i === atual || atual === 3 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')))
     }
   })
   return (
     <div ref={ref} className="caminho">
-      <nav className="passos" aria-label="Passos">
-        <p>
-          <span ref={nome} />
-          <Icone nome="seta" className="rotate-90" />
-        </p>
+      <nav className="passos" aria-label="Conectar, Criar, Converter">
         <div>
-          {PASSOS.map((p, i) => (
+          {PASSOS.slice(0, 3).map((p, i) => (
             <Rolar key={p} para={`passo-${i + 1}`}>
-              <span className="sr-only">{`Passo ${i + 1}: ${p}`}</span>
-              <i style={{ transform: `scaleX(var(--p${i}, 0))` }} />
+              <span>{p}</span>
+              <b>
+                <i style={{ transform: `scaleX(var(--p${i}, 0))` }} />
+              </b>
             </Rolar>
           ))}
         </div>

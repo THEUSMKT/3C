@@ -23,7 +23,7 @@ export default function Contato() {
       </div>
       <footer>
         <img src="./marca/simbolo.webp" alt="3C" width={256} height={248} loading="lazy" />
-        <p>Eduarda Karloh, Matheus Beck e Gabriel Machado</p>
+        <p>Conectar. Criar. Converter.</p>
       </footer>
     </section>
   )

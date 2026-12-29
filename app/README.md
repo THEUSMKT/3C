@@ -15,3 +15,4 @@ Esta pasta contém o código. Não edite os arquivos da raiz à mão: eles são 
 - **Parede de sites (Criar)**: `src/components/Vitrine.tsx` com as páginas de `public/sites/`. Ver `sites-render/`.
 - **Parede de conversas (Converter)**: `src/components/Conversas.tsx`; as falas ficam na lista CONVERSAS. As duas paredes usam o motor `src/parede.ts`.
 - **Estudos (Conectar)**: `src/components/Estudos.tsx`, com fonte, ano e link de cada número, dentro do carrossel `Carrossel.tsx`.
+- **Sócios**: `src/components/Equipe.tsx` com as fotos de `public/equipe/` (3:4, sem metadados). Os originais não ficam aqui: o repositório é público.

@@ -1,6 +1,6 @@
 import Botao from './Botao'
 import Instagram from './Instagram'
-import Mascote from './Mascote'
+import Pouso from './Pouso'
 
 export default function Contato() {
   return (
@@ -12,7 +12,8 @@ export default function Contato() {
         <Instagram />
       </div>
       <div className="contato-cena">
-        <Mascote
+        <Pouso
+          lugar={5}
           clipe="cta"
           alt="Mascote da 3C apontando para você"
           larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) min(70vh, 43vw), min(44vh, 88vw)"

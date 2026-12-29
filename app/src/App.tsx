@@ -1,13 +1,25 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Cartao } from './components/Abertura'
+import Contato from './components/Contato'
+import Guia from './components/Guia'
 import Hero from './components/Hero'
 import Significado from './components/Significado'
-import Contato from './components/Contato'
+import { direto } from './guia'
 
 export default function App() {
+  const [cartao, setCartao] = useState<Cartao>(direto ? 'pronto' : '')
+  const aoCartao = useCallback((animado: boolean) => setCartao((c) => c || (animado ? 'vivo' : 'pronto')), [])
+  useEffect(() => {
+    // garantia: o cartão aparece de qualquer jeito
+    const id = setTimeout(() => aoCartao(true), 6000)
+    return () => clearTimeout(id)
+  }, [aoCartao])
   return (
-    <main>
-      <Hero />
+    <main className="relative">
+      <Hero cartao={cartao} />
       <Significado />
       <Contato />
+      <Guia aoCartao={aoCartao} />
     </main>
   )
 }

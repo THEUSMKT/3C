@@ -71,8 +71,6 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .abertura { position: absolute; left: 0; bottom: 0; height: min(88%, calc((100vw - var(--lado) - 164px) * 1.66)); /* sempre sobram 154 px para o cartão */ aspect-ratio: 1; transform: translateX(-17.9%); container-type: inline-size; }
 .abertura > * { --u: 3.4px; }
 @supports (width: 1cqw) { .abertura > * { --u: 1cqw; } }
-.abertura .quadro { position: absolute; left: 18.5%; top: 2%; width: 76%; height: 98%; will-change: transform; }
-.abertura .quadro canvas, .abertura .quadro img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .abertura .chao { position: absolute; left: 20%; right: 20%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #3f7dff 35%, #fc5f00 65%, transparent); opacity: 0; transition: opacity 0.6s; }
 .abertura[data-chegou] .chao { opacity: 0.7; }
 .hero-base { position: relative; z-index: 3; padding: 12px var(--lado) 16px; }
@@ -102,7 +100,7 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
   .hero-texto > * { pointer-events: auto; }
   .hero-texto .acoes { margin-top: 5vh; }
   /* no computador ele sai do escuro, ao lado do texto */
-  .hero-palco { position: absolute; inset: 0 0 0 43vw; margin: 0; --m: linear-gradient(90deg, transparent, #000 13%); -webkit-mask-image: var(--m); mask-image: var(--m); }
+  .hero-palco { position: absolute; inset: 0 0 0 43vw; margin: 0; }
   .abertura { bottom: 3.5vh; height: min(82%, 51vw); }
   .cartao { top: calc(var(--u) * -2); width: min(calc(57vw - var(--lado) - var(--u) * 60.1 - 9px), 24vw); padding: 1.1em 1.1em 0.95em; }
   .cartao b { font-size: clamp(1rem, min(1.45vw, 2.7vh), 2rem); }
@@ -147,9 +145,11 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 }
 
 /* ---------- O nome 3C ---------- */
-.nome { position: relative; display: grid; align-content: center; gap: calc(var(--sv) * 4); min-height: min(calc(var(--sv) * 100 - var(--barra)), 180vw); padding: 48px var(--lado); overflow: hidden; background: radial-gradient(circle at 50% 66%, rgb(10 77 255 / 0.2), transparent 62%); border-top: 1px solid var(--linha); }
+.nome { position: relative; display: grid; align-content: space-between; gap: 0; min-height: min(calc(var(--sv) * 100 - var(--barra)), 180vw); padding: 34px var(--lado) 26px; overflow: hidden; background: radial-gradient(circle at 56% 50%, rgb(10 77 255 / 0.2), transparent 62%); border-top: 1px solid var(--linha); }
 @variant desk { .nome { min-height: calc(100vh - var(--barra)); grid-template-columns: 1fr 1.05fr; align-items: center; background: radial-gradient(circle at 74% 50%, rgb(10 77 255 / 0.22), transparent 46%); } }
-.simbolo { position: relative; width: min(100%, calc(var(--sv) * 54)); aspect-ratio: 1; margin-inline: auto; margin-block: 18px 30px; }
+.nome::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 25px; height: 1px; background: linear-gradient(90deg, transparent, #3f7dff 35%, #fc5f00 65%, transparent); opacity: 0.7; }
+.nome-mascote { position: relative; justify-self: start; width: min(66vw, calc(var(--sv) * 34)); margin: calc(var(--sv) * -5) 0 0 -3vw; }
+.simbolo { position: relative; width: min(66vw, calc(var(--sv) * 30)); aspect-ratio: 1; margin: 30px 6vw 26px auto; }
 .simbolo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .simbolo [data-rotulo] { position: absolute; font-size: clamp(1rem, 4.4vw, 1.4rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1; transition: color 0.3s, transform 0.3s; }
 .simbolo [data-rotulo='0'] { left: 50%; bottom: 95.5%; transform: translateX(-50%); }
@@ -158,7 +158,11 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .simbolo [data-ligado='0'] { color: rgb(255 255 255 / 0.4); }
 .simbolo [data-agora='1'] { color: #ff8a3a; }
 @variant desk {
-  .simbolo { width: min(100%, 76vh); margin-block: 3vh; }
+  .nome { grid-template-rows: auto 1fr; gap: 0 2vw; padding-block: 0 4vh; }
+  .nome > :first-child { padding-top: 8vh; }
+  .nome::after { left: 3%; right: 52%; bottom: 4vh; }
+  .nome-mascote { grid-area: 2 / 1; align-self: end; justify-self: center; width: min(54vh, 34vw); margin: 0; }
+  .simbolo { grid-area: 1 / 2 / 3 / 3; width: min(100%, 76vh); margin: 3vh auto; }
   .simbolo [data-rotulo] { font-size: clamp(1.05rem, min(1.5vw, 2.7vh), 1.8rem); }
 }
 
@@ -169,10 +173,10 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .etapa-texto .linha { margin-top: 0.8em; max-width: 21em; }
 .numero { display: flex; align-items: center; gap: 0.9em; margin-bottom: 1.1em; font-size: 0.95rem; font-weight: 500; color: #ff8a3a; }
 .numero::after { content: ''; width: 64px; height: 1px; background: linear-gradient(90deg, #fc5f00, #0a4dff); transform-origin: 0 0; }
-.etapa-cena { position: relative; flex: 1 1 auto; min-height: 320px; margin-top: 20px; background: radial-gradient(ellipse 72% 50% at 50% 50%, rgb(10 77 255 / 0.5), rgb(10 77 255 / 0.32) 35%, rgb(10 77 255 / 0.1) 70%, transparent); }
-/* chão: um fio de luz sob os pés */
-.etapa-cena::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 20px; height: 1px; background: linear-gradient(90deg, transparent, #3f7dff 35%, #fc5f00 65%, transparent); opacity: 0.7; }
-.etapa-mascote { position: absolute; bottom: 20px; left: 50%; height: min(100% - 20px, 116vw); transform: translateX(-50%); }
+.etapa-cena { position: relative; z-index: 3; flex: 1 1 auto; min-height: 320px; margin-top: 20px; background: radial-gradient(ellipse 72% 50% at 50% 50%, rgb(10 77 255 / 0.5), rgb(10 77 255 / 0.32) 35%, rgb(10 77 255 / 0.1) 70%, transparent); }
+/* chão: um fio de luz sob os pés. No celular ele pisa na borda do botão "Próximo" */
+.etapa-cena::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -1px; z-index: 3; height: 2px; background: linear-gradient(90deg, transparent, #3f7dff 35%, #fc5f00 65%, transparent); opacity: 0.7; }
+.etapa-mascote { position: absolute; bottom: 0; left: 50%; height: min(100%, 116vw); transform: translateX(-50%); }
 .numero::after, .etapa h3, .etapa .linha { transition: opacity 0.7s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .etapa:not([data-visto]) :is(h3, .linha) { opacity: 0; transform: translateY(18px); }
 .etapa:not([data-visto]) .numero::after { transform: scaleX(0); }
@@ -183,10 +187,46 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
   .etapa-texto { width: 46vw; padding: 0 0 0 var(--lado); }
   .invertida .etapa-texto { padding: 0 var(--lado) 0 3vw; }
   .etapa-cena { align-self: stretch; margin: 0; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(10 77 255 / 0.5), rgb(10 77 255 / 0.32) 35%, rgb(10 77 255 / 0.1) 70%, transparent); }
-  .etapa-cena::before { bottom: 4vh; }
+  .etapa-cena::before { bottom: 4vh; height: 1px; }
   .etapa-mascote { bottom: 4vh; height: min(88vh, 53vw); }
   .numero { font-size: clamp(1rem, 1.2vw, 1.4rem); }
   .numero::after { width: 7vw; }
+}
+
+/* celular baixo: o passo inteiro, com o mascote e o botão, cabe numa tela */
+@media (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .etapa { padding-top: 24px; }
+  .etapa .numero, .nome .numero { margin-bottom: 0.7em; }
+  .etapa-cena { min-height: 236px; margin-top: 12px; }
+  .etapa .proximo { margin-bottom: 14px; }
+  .nome { padding-top: 24px; }
+  .simbolo { width: calc(var(--sv) * 28); margin: 26px 2vw 24px auto; }
+  .nome-mascote { width: calc(var(--sv) * 36); margin-top: calc(var(--sv) * -13); }
+}
+/* celular deitado: texto de um lado, mascote do outro */
+@media (max-height: 499px) and (min-aspect-ratio: 1/1) {
+  .etapa { flex-direction: row; align-items: flex-start; min-height: calc(var(--sv) * 100 - var(--barra)); padding-top: 26px; }
+  .etapa.invertida { flex-direction: row-reverse; }
+  .etapa-texto { width: 50vw; }
+  .etapa h3 { font-size: 2.4rem; }
+  .etapa-cena { align-self: stretch; min-height: 0; margin: 0; }
+  .etapa .proximo { position: absolute; left: var(--lado); bottom: 18px; margin: 0; }
+  .etapa.invertida .proximo { left: 50vw; padding-inline: 18px; margin-left: var(--lado); }
+  .etapa-cena::before, .etapa-mascote { bottom: 18px; }
+  .etapa-mascote { height: calc(100% - 4px); }
+  .nome { grid-template-columns: 1fr 1fr; min-height: calc(var(--sv) * 100 - var(--barra)); padding-block: 26px 20px; }
+  .nome::after { bottom: 20px; right: 54%; }
+  .nome h2 { font-size: 1.8rem; }
+  .nome-mascote { grid-area: 2 / 1; justify-self: center; width: calc(var(--sv) * 46); margin: 4px 0 0; }
+  .simbolo { grid-area: 1 / 2 / 3 / 3; width: calc(var(--sv) * 62); margin: auto; }
+  main .etapa.invertida .parede::after { background: linear-gradient(90deg, transparent 34%, rgb(2 4 24 / 0.85) 52%, var(--noite) 62%); }
+  main .etapa:not(.invertida) .parede::after { background: linear-gradient(270deg, transparent 34%, rgb(2 4 24 / 0.85) 52%, var(--noite) 62%); }
+  main .contato { min-height: 100vh; padding-top: 34px; }
+  main .contato h2 { font-size: 2rem; }
+  main .contato-texto .botao { width: max-content; font-size: 1rem; }
+  main .contato-texto { width: 56vw; }
+  main .contato-cena { position: static; min-height: 40px; }
+  main .contato-mascote { left: auto; right: 0; bottom: 82px; height: calc(var(--sv) * 100 - 92px); transform: none; }
 }
 
 /* ---------- Criar e Converter: paredes de sites e de conversas, atrás de tudo ---------- */
@@ -288,7 +328,6 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 }
 
 /* ---------- Cenas em volta do mascote (1cqw = 1% da caixa dele) ---------- */
-.mascote[data-bloqueado] .palco { animation: balanco 2.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes balanco { from { transform: rotate(-0.8deg); } to { transform: rotate(0.9deg) translateY(-5px); } }
 .mascote { --q: 3.9px; container-type: inline-size; }
 @supports (width: 1cqw) { .mascote > * { --q: 1cqw; } }
@@ -355,6 +394,23 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
   .contato-mascote { left: auto; right: 2vw; bottom: 80px; height: min(calc(94vh - 80px), 53vw); transform: none; }
   .contato footer { justify-content: space-between; height: 80px; font-size: clamp(0.95rem, 0.95vw, 1.2rem); }
 }
+
+/* ---------- Mascote-guia: uma camada por cima da página inteira ---------- */
+.guia { position: absolute; inset: 0; z-index: 15; overflow-x: hidden; overflow-x: clip; pointer-events: none; visibility: hidden; }
+.guia[data-vivo] { visibility: visible; }
+.guia[data-voando] { z-index: 25; }
+.guia > * { position: absolute; left: 0; top: 0; }
+.guia-corpo { width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+.guia canvas { position: absolute; max-width: none; }
+.guia video { position: absolute; left: 0; top: -90px; width: 1px; height: 1px; opacity: 0; }
+/* sombra no chão: 20 x 4 px, escalada pelo tamanho dele */
+.guia-sombra { width: 20px; height: 4px; margin: -2px 0 0 -10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 2 14 / 0.85), rgb(0 2 14 / 0.5) 55%, transparent); opacity: 0; }
+/* onda de luz no pouso */
+.guia-onda { width: 36px; height: 10px; margin: -5px 0 0 -18px; border: 1.2px solid #ff8a3a; border-radius: 50%; box-shadow: 0 0 5px #3f7dff, inset 0 0 4px #3f7dff; opacity: 0; }
+/* rastro: cometa atrás do corpo, com a ponta na origem */
+.guia-rastro { width: 300px; height: 150px; margin: -75px 0 0 -290px; transform-origin: 290px 75px; background: radial-gradient(ellipse 100% 46% at 100% 50%, rgb(63 125 255 / 0.75), rgb(10 77 255 / 0.32) 45%, transparent 72%), radial-gradient(ellipse 82% 15% at 100% 50%, rgb(255 138 58 / 0.95), rgb(252 95 0 / 0.4) 50%, transparent 75%); opacity: 0; }
+[data-pousou] :is(.chao, .etapa-cena::before, .numero::after), .nome[data-pousou]::after { animation: aterrissa 0.9s ease-out; }
+@keyframes aterrissa { 0% { opacity: 1; filter: brightness(2.4) drop-shadow(0 0 8px #3f7dff); } 100% { filter: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

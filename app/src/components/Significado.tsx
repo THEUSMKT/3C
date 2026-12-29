@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
+import { guia } from '../guia'
 import { useVisto } from '../movimento'
 import Caminho, { PASSOS, Proximo } from './Caminho'
 import { Rede } from './Cenas'
@@ -7,7 +8,7 @@ import type { Desenho } from './Cenas'
 import Conversas from './Conversas'
 import Entrega from './Entrega'
 import Equipe from './Equipe'
-import Mascote from './Mascote'
+import Pouso from './Pouso'
 import Simbolo from './Simbolo'
 import Vitrine from './Vitrine'
 
@@ -42,6 +43,12 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
   const ref = useRef<HTMLElement>(null)
   const rede: RefObject<Desenho | null> = useRef(null)
   useVisto(ref, 0.25)
+  // a rede do Conectar anda no relógio do mascote enquanto ele está no passo
+  useEffect(() => {
+    if (e.clipe !== 'conectar') return
+    guia.ouvintes.set(1, (t) => rede.current?.(t))
+    return () => void guia.ouvintes.delete(1)
+  }, [e.clipe])
   return (
     <section ref={ref} id={`passo-${indice + 1}`} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'conectar' ? '' : 'com-parede'}`}>
       {e.clipe === 'criar' && <Vitrine />}
@@ -52,13 +59,13 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
         <p className="linha">{e.linha}</p>
       </div>
       <div className="etapa-cena">
-        <Mascote
+        <Pouso
+          lugar={indice + 1}
           clipe={e.clipe}
           alt={e.alt}
           larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) min(66vh, 40vw), min(40vh, 82vw)"
           className="etapa-mascote"
           atras={e.clipe === 'conectar' ? <Rede desenho={rede} /> : undefined}
-          aoTempo={e.clipe === 'conectar' ? (t) => rede.current?.(t) : undefined}
         />
       </div>
       <Proximo para={`passo-${indice + 2}`} nome={PASSOS[indice + 1]} />
@@ -80,6 +87,13 @@ export default function Significado() {
             <h2>A gente faz com você.</h2>
           </div>
           <Simbolo />
+          <Pouso
+            lugar={4}
+            clipe="junto"
+            alt="Mascote da 3C apresentando o símbolo da agência"
+            larguras="(min-aspect-ratio: 1/1) and (min-width: 768px) 26vw, 50vw"
+            className="nome-mascote"
+          />
         </section>
         <Entrega />
         <Equipe />

@@ -8,7 +8,7 @@ def poster(n,tam):
 def video(n,tam,codec,crf):
     s=BASE.get(n,PADRAO)[tam]; o=f'{D}/{n}-{s}'+('.av1' if codec=='av1' else '')+'.mp4'; t=time.time(); r=codifica(n,tam,codec,crf,o); print(os.path.basename(o),r,'%.0f kbps'%(r[3]*8/r[2]*30/1000),'%.0fs'%(time.time()-t),flush=True)
 if __name__=='__main__':
-    q=sys.argv[1]; N=['entrada','hero','conectar','criar','converter','cta']
+    q=sys.argv[1]; N=['entrada','hero','conectar','criar','converter','junto','cta']+['salto-'+d for d in('hero','conectar','criar','converter','junto','cta')]
     if q=='posters':
         for n in N:
             for t in 'pmg': print(*poster(n,t),flush=True)

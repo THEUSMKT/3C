@@ -11,8 +11,9 @@ Esta pasta contém o código. Não edite os arquivos da raiz à mão: eles são 
 - **Destino dos botões** (WhatsApp): `src/config.ts`, constante `LINK_CONTATO`. Instagram: `LINK_PERFIL`.
 - **Fonte**: Sora (livre, licença OFL), servida pelo próprio site.
 - **Abertura**: `src/components/Abertura.tsx`. O mascote entra uma vez por visita (clipe `entrada`), aponta para o cartão e fica no laço (`hero`). O cartão abre os estudos em `Painel.tsx`.
+- **Mascote-guia**: `src/components/Guia.tsx`. Um só mascote, num só canvas, numa camada por cima da página. Ele salta entre os lugares marcados com `Pouso.tsx` (0 abertura, 1 a 4 passos, 5 contato); cada destino tem um clipe `salto-*` que termina na pose em que o laço do destino começa. `src/guia.ts` liga botões, cenas e guia. Com movimento reduzido, sem vídeo ou sem WebGL, cada lugar mostra a imagem parada.
 - **Passos**: `src/components/Caminho.tsx` (barra de progresso, "Próximo") e `Significado.tsx` (conteúdo dos quatro passos).
-- **Mascote**: `public/mascote/` tem cada clipe em 3 tamanhos, em H.264 e AV1 (cor à esquerda, transparência à direita). `src/components/Mascote.tsx` escolhe o tamanho pelos pixels reais da tela. Para regravar, ver `mascote-render/`.
+- **Mascote**: `public/mascote/` tem cada clipe em 3 tamanhos, em H.264 e AV1 (cor à esquerda, transparência à direita). `src/clipes.ts` escolhe o tamanho pelos pixels reais da tela. Para regravar, ver `mascote-render/`.
 - **Animação da marca**: `src/components/Simbolo.tsx`, feita em código com o desenho oficial recortado em vetor (`marca-recorte/`).
 - **Parede de sites (Criar)**: `src/components/Vitrine.tsx` com as páginas de `public/sites/`. Ver `sites-render/`.
 - **Parede de conversas (Converter)**: `src/components/Conversas.tsx`; as falas ficam na lista CONVERSAS. As duas paredes usam o motor `src/parede.ts`.

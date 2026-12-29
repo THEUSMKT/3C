@@ -121,11 +121,15 @@ export default function Estudos() {
           />
         </Estudo>
         <Estudo eixo="Presença digital" className="estudo-anel">
-          <Mostrador valor={77} />
+          <Mostrador valor={58} />
           <figcaption>
-            <p>dos usuários de WhatsApp já falam com marcas por lá.</p>
+            <p>dos consumidores online já usam redes sociais, como o Instagram, para buscar produtos.</p>
           </figcaption>
-          <Fonte href="https://blog.opinionbox.com/pesquisa-whatsapp-no-brasil/" nome="Opinion Box" dados="Brasil, jul. 2026" />
+          <Fonte
+            href="https://www.meioemensagem.com.br/marketing/ia-ja-impacta-consumo-e-maioria-compra-a-noite"
+            nome="Octadesk e Opinion Box"
+            dados="Brasil, 2025 · mais de 2 mil pessoas"
+          />
         </Estudo>
         <Estudo eixo="Presença digital" className="estudo-anel estudo-final">
           <Mostrador valor={73} />

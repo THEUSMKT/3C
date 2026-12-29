@@ -1,16 +1,27 @@
 import { useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
-import { limitar, useMenosMovimento, useRolagem } from '../movimento'
+import { guia } from '../guia'
+import { limitar, rolarAte, useMenosMovimento, useRolagem } from '../movimento'
 import Icone from './Icones'
 
 export const PASSOS = ['Conectar', 'Criar', 'Converter', 'A gente faz com você']
 
-/** Rola com suavidade até um trecho da página, sem encher o histórico do navegador. */
+const LUGAR: Record<string, number> = { contato: 5 }
+
+/** Rola até um trecho da página, sem encher o histórico do navegador, e manda o mascote na frente. */
 export function Rolar({ para, className, children }: { para: string; className?: string; children: ReactNode }) {
   const parado = useMenosMovimento()
   const ir = (e: MouseEvent) => {
     e.preventDefault()
-    document.getElementById(para)?.scrollIntoView({ behavior: parado ? 'auto' : 'smooth', block: 'start' })
+    const alvo = document.getElementById(para)
+    if (!alvo) return
+    if (parado) return alvo.scrollIntoView({ behavior: 'instant', block: 'start' })
+    guia.ir(LUGAR[para] ?? Number(para.slice(-1)))
+    rolarAte(alvo, () => {
+      guia.rolando = false
+      guia.aoRolar()
+    })
+    guia.rolando = true
   }
   return (
     <a href={`#${para}`} onClick={ir} className={className}>

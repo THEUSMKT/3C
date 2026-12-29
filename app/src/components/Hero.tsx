@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Abertura from './Abertura'
+import type { Cartao } from './Abertura'
 import Botao from './Botao'
 import { Rolar } from './Caminho'
 import Estudos from './Estudos'
@@ -18,7 +19,7 @@ const Acoes = ({ className }: { className: string }) => (
   </div>
 )
 
-export default function Hero() {
+export default function Hero({ cartao }: { cartao: Cartao }) {
   const [aberto, setAberto] = useState(false)
   useEffect(() => {
     // recarregou com o painel aberto: a marca no histórico não vale mais
@@ -39,7 +40,7 @@ export default function Hero() {
         <Acoes className="so-desk" />
       </div>
       <div className="hero-palco">
-        <Abertura pausado={aberto} aoAbrir={() => setAberto(true)} />
+        <Abertura cartao={cartao} aoAbrir={() => setAberto(true)} />
       </div>
       <Acoes className="hero-base so-cel" />
       {aberto && (

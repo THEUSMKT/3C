@@ -15,8 +15,7 @@ const POSICAO = [
 ]
 const LUGARES: NomeLaco[] = ['hero', 'conectar', 'criar', 'converter', 'junto', 'cta']
 const QUADRO_CARTAO = 51 // o braço chega à posição de apontar (1,7 s)
-const SUSPENSE = 1100 // o portal aparece pelo menos esse tempo antes de ele entrar
-const ESPERA_MAXIMA = 3200 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
+const ESPERA_MAXIMA = 5200 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
 // tempos do salto, em segundos do clipe
 const SAI = 0.18
 const POUSA = 0.92
@@ -403,7 +402,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
 
     // ---------- entrada
     const entrar = () => {
-      if (performance.now() < abriu + SUSPENSE || !pronto(vs, 'entrada')) return
+      if (performance.now() < guia.liberaEm || !pronto(vs, 'entrada')) return
       if (!vs.ended) tocar(vs)
       const l = lugares[0]
       const n = limitar(Math.round(tempoDe(vs) * 30), 0, POSICAO.length - 1)
@@ -560,7 +559,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       assentarEm = true
     }
 
-    const abriu = performance.now()
     medir()
     const inicial = melhorDeTodos()
     const direto = memoria.viu() || inicial !== 0

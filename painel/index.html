@@ -27,14 +27,14 @@ h1{font-size:22px;line-height:1.15}header p{color:var(--mut);font-size:12px}
 .row{display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:rgba(17,26,51,.7);font-size:13px;min-height:42px}
 .chip[aria-pressed=true]{background:linear-gradient(100deg,var(--az),#6a4fe0 55%,var(--la));border-color:transparent;font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;font-size:11px;color:var(--mut)}
 .stats b{display:block;font-size:24px;color:var(--tx)}
 </style>
 <header><img src="logo.png" alt="Logo 3C"><div><h1>Painel de Conteúdo</h1><p>Conectar · Criar · Converter</p></div></header>
 <p class="lbl">Quem tá usando?</p>
 <div class="row" id="quem"></div>
-<div class="stats"><div><b id="s0">–</b>a fazer</div><div><b id="s1">–</b>gravados</div><div><b id="s2">–</b>postados</div></div>
+<div class="stats"><div><b id="s0">–</b>aprovar</div><div><b id="s1">–</b>aprovados</div><div><b id="s2">–</b>gravados</div><div><b id="s3">–</b>postados</div></div>
 <div class="row" id="ftipo"></div>
 <div class="row" id="fstatus" style="margin-top:6px"></div>
 <style>
@@ -42,7 +42,8 @@ h1{font-size:22px;line-height:1.15}header p{color:var(--mut);font-size:12px}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--az),var(--la))}
 .head{display:block;width:100%;text-align:left;padding:14px 16px 14px 20px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-bottom:6px}
-.tag{border:1px solid var(--line);border-radius:99px;padding:2px 9px}.tag.novo{background:var(--la);border-color:var(--la);color:#1a0b00;font-weight:800}.tag.s1{color:#ffc04d}.tag.s2{color:var(--ok)}
+.tag{border:1px solid var(--line);border-radius:99px;padding:2px 9px}.tag.novo{background:var(--la);border-color:var(--la);color:#1a0b00;font-weight:800}.tag.s0{color:#ffc04d;border-color:#ffc04d}.tag.s1{color:#8fb0ff}.tag.s2{color:#d7a6ff}.tag.s3{color:var(--ok)}
+.btn.aprovar{width:100%;margin-top:12px;background:var(--ok);color:#04160d;font-weight:800;font-size:15px;padding:15px}
 h2{font-size:16px;line-height:1.3}.gancho{color:var(--mut);font-size:13px;margin-top:4px}
 .body{padding:0 16px 16px 20px}
 .bloco{border-top:1px solid var(--line);padding:10px 0}.bloco small,.sec{font-size:11px;font-weight:800;color:#8fb0ff;text-transform:uppercase;letter-spacing:.05em}
@@ -75,7 +76,7 @@ textarea:focus,button:focus-visible{outline:2px solid var(--az);outline-offset:1
 <p class="lbl">Formato</p><div class="row" id="tipos"></div>
 <p class="lbl">Ideia (pode ser bem solta)</p>
 <textarea id="ideia" rows="6" maxlength="3000" placeholder="Ex.: vídeo mostrando que cliente desiste quando o site demora…"></textarea>
-<div class="acts"><button class="btn main" id="enviar" style="flex:1">✨ Melhorar e publicar pra equipe</button></div>
+<div class="acts"><button class="btn main" id="enviar" style="flex:1">✨ Melhorar e enviar pra aprovação</button></div>
 <div class="load" id="load" hidden><span class="spin"></span><span id="loadtx">Analisando a estrutura…</span></div>
 <p class="lbl" id="erro" style="color:#ffb27a"></p>
 </div></div>
@@ -84,7 +85,7 @@ textarea:focus,button:focus-visible{outline:2px solid var(--az);outline-offset:1
 const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const PESSOAS=['Matheus','Gabriel','Duda'],TIPOS={video:'🎬 Vídeo',carrossel:'🖼️ Carrossel',stories:'📱 Stories'},ST=['A fazer','Gravado','Postado'];
+const PESSOAS=['Matheus','Gabriel','Duda'],TIPOS={video:'🎬 Vídeo',carrossel:'🖼️ Carrossel',stories:'📱 Stories'},ST=['Para aprovar','Aprovado','Gravado','Postado'],est=x=>x.status>0?x.status+1:x.aprovado?1:0;
 let eu=ls.get('eu')||'',ft='',fs=-1,tipo='video',itens=[],ocupado=false;
 const abertos=new Set(),ajustes={},apagar={};
 const visto=+(ls.get('visto')||0);ls.set('visto',Date.now());
@@ -108,7 +109,7 @@ function corpo(x){
  ${a.porque?`<div class="box"><span class="sec">Por que funciona</span><p class="txt">${esc(a.porque)}</p></div>`:''}
  ${a.ajustes?.length?`<div class="box"><span class="sec">O que a IA melhorou</span><p class="txt">${a.ajustes.map(j=>'• '+esc(j)).join('\n')}</p></div>`:''}
  ${x.original?`<div class="box"><span class="sec">Ideia original</span><p class="txt">${esc(x.original)}</p></div>`:''}
- <div class="seg">${ST.map((s,i)=>`<button class="chip" data-a="st" data-n="${i}" aria-pressed="${(x.status||0)===i}">${s}</button>`).join('')}</div>
+ ${est(x)===0?`<button class="btn aprovar" data-a="aprovar">✅ Aprovar roteiro</button><p class="lbl">Depois de aprovado dá pra marcar como gravado e postado.</p>`:`<p class="lbl" style="margin-top:12px">${x.aprovado?'✅ Aprovado por '+esc(x.aprovado):''}</p><div class="seg">${['A gravar','Gravado','Postado'].map((s,i)=>`<button class="chip" data-a="st" data-n="${i}" aria-pressed="${(x.status||0)===i}">${s}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="desaprovar">Tirar aprovação</button></div>`}
  <div class="acts"><button class="btn main" data-a="copiar">Copiar roteiro</button><button class="btn" data-a="apagar">${apagar[id]?'Toca de novo pra apagar':'Apagar'}</button></div>
  <p class="lbl" style="margin-top:14px">Quer mudar algo? Pede aqui.</p>
  <textarea rows="2" maxlength="600" data-a="ajuste" aria-label="Pedido de ajuste" placeholder="Ex.: deixa o começo mais provocativo">${esc(ajustes[id])}</textarea>
@@ -116,8 +117,8 @@ function corpo(x){
 }
 const nos={};
 function render(){
- const c=[0,0,0];itens.forEach(x=>c[x.status||0]++);c.forEach((n,i)=>$('s'+i).textContent=n);
- const vis=itens.filter(x=>(!ft||x.tipo===ft)&&(fs<0||(x.status||0)===fs));
+ const c=[0,0,0,0];itens.forEach(x=>c[est(x)]++);c.forEach((n,i)=>$('s'+i).textContent=n);
+ const vis=itens.filter(x=>(!ft||x.tipo===ft)&&(fs<0||est(x)===fs));
  $('aviso').hidden=vis.length>0;if(!vis.length)$('aviso').textContent='Nada por aqui ainda. Manda uma ideia! 👇';
  const L=$('lista');
  Object.keys(nos).forEach(id=>{if(!vis.some(x=>x.id===id)){nos[id].el.remove();delete nos[id]}});
@@ -126,7 +127,7 @@ function render(){
   let n=nos[x.id];if(!n){const el=document.createElement('article');el.className='card';el.dataset.id=x.id;n=nos[x.id]={el}}
   if(n.sig!==sig){n.sig=sig;const f=n.el.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA';
    const novo=x.criadoEm>visto&&visto&&x.autor!==eu&&x.autor!=='Claude';
-   n.el.innerHTML=`<button class="head" data-a="abrir" aria-expanded="${open}"><div class="tags">${novo?'<span class="tag novo">NOVO</span>':''}<span class="tag">${esc(TIPOS[x.tipo]||x.tipo)}</span>${x.quando?`<span class="tag">📅 ${esc(x.quando)}</span>`:''}<span class="tag s${x.status||0}">${ST[x.status||0]}</span><span class="tag">${x.autor==='Claude'?'Plano inicial':'💡 '+esc(x.autor)}</span></div><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></button>${open?corpo(x):''}`;
+   n.el.innerHTML=`<button class="head" data-a="abrir" aria-expanded="${open}"><div class="tags">${novo?'<span class="tag novo">NOVO</span>':''}<span class="tag">${esc(TIPOS[x.tipo]||x.tipo)}</span>${x.quando?`<span class="tag">📅 ${esc(x.quando)}</span>`:''}<span class="tag s${est(x)}">${ST[est(x)]}</span><span class="tag">${x.autor==='Claude'?'Plano inicial':'💡 '+esc(x.autor)}</span></div><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></button>${open?corpo(x):''}`;
    if(f)n.el.querySelector('textarea')?.focus()}
   if(L.children[i]!==n.el)L.insertBefore(n.el,L.children[i]||null);
  });
@@ -139,7 +140,7 @@ async function api(acao,d={}){
  const j=await r.json().catch(()=>({}));
  if(!r.ok){if(j.erro==='senha')porta('Senha errada.');throw {code:j.erro||'geral'}}
  return j}
-function msg(e){return ({senha:'Senha errada.',sem_senha:'Falta configurar a senha do painel no Supabase (PAINEL_SENHA, 12+ caracteres).',sem_chave:'Falta configurar a chave do Gemini no Supabase (GEMINI_API_KEY).',chave_ruim:'O Google recusou a chave do Gemini. Confere ela no Supabase.',limite:'Bateu o limite grátis do Gemini. Tenta de novo mais tarde.',ia:'A IA não respondeu direito. Tenta de novo.',sumiu:'Esse roteiro foi apagado.'})[e?.code]||'Sem conexão agora. Tenta de novo.'}
+function msg(e){return ({aprovar:'Aprova o roteiro primeiro.',senha:'Senha errada.',sem_senha:'Falta configurar a senha do painel no Supabase (PAINEL_SENHA, 12+ caracteres).',sem_chave:'Falta configurar a chave do Gemini no Supabase (GEMINI_API_KEY).',chave_ruim:'O Google recusou a chave do Gemini. Confere ela no Supabase.',limite:'Bateu o limite grátis do Gemini. Tenta de novo mais tarde.',ia:'A IA não respondeu direito. Tenta de novo.',sumiu:'Esse roteiro foi apagado.'})[e?.code]||'Sem conexão agora. Tenta de novo.'}
 function porta(m){$('porta').hidden=false;$('perro').textContent=m||'';senha='';ls.set('senha3c','')}
 async function carregar(){
  if(!senha)return;
@@ -157,6 +158,7 @@ $('lista').addEventListener('click',async e=>{
  if(a==='copiar'){const t=[x.titulo,...x.blocos.map(k=>`\n[${k.rotulo}] ${k.texto}${k.tela?`\n(tela: ${k.tela})`:''}`),x.cta&&'\nCTA: '+x.cta,x.legenda&&'\nLegenda: '+x.legenda].filter(Boolean).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Roteiro copiado ✅')}catch(_){toast('Não deu pra copiar. Segura no texto e copia.')}return}
  try{
+  if(a==='aprovar'||a==='desaprovar'){if(!eu)return toast('Escolhe teu nome lá em cima');await api('aprovar',{id,autor:eu,valor:a==='aprovar'});await carregar();toast(a==='aprovar'?'Roteiro aprovado ✅':'Voltou pra aprovação')}
   if(a==='st'){await api('status',{id,status:+b.dataset.n});await carregar()}
   if(a==='apagar'){if(!apagar[id]){apagar[id]=1;render();setTimeout(()=>{delete apagar[id];render()},3500);return}await api('apagar',{id});toast('Apagado');await carregar()}
   if(a==='refazer'){const p=(ajustes[id]||'').trim();if(!p)return toast('Escreve o que tu quer mudar');
@@ -181,7 +183,7 @@ $('enviar').onclick=async()=>{
  const iv=setInterval(()=>$('loadtx').textContent=fr[++k%4],3500);
  try{
   const r=await api('criar',{autor:eu,tipo,ideia:t});await carregar();
-  ideia.value='';ls.set('rascunho','');veu.hidden=true;ft='';fs=-1;filtros();abertos.add(r.id);render();scrollTo({top:$('lista').offsetTop-12,behavior:'smooth'});toast('Publicado pra equipe ✅');
+  ideia.value='';ls.set('rascunho','');veu.hidden=true;ft='';fs=-1;filtros();abertos.add(r.id);render();scrollTo({top:$('lista').offsetTop-12,behavior:'smooth'});toast('Enviado pra aprovação ✅');
  }catch(err){E.textContent=msg(err)}
  clearInterval(iv);ocupado=false;$('enviar').disabled=false;$('load').hidden=true;
 };

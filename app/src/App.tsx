@@ -3,7 +3,7 @@ import type { Cartao } from './components/Abertura'
 import Contato from './components/Contato'
 import Guia from './components/Guia'
 import Hero from './components/Hero'
-import Intro from './components/Intro'
+import Isca from './components/Isca'
 import Significado from './components/Significado'
 import { direto } from './guia'
 
@@ -12,7 +12,7 @@ export default function App() {
   const aoCartao = useCallback((animado: boolean) => setCartao((c) => c || (animado ? 'vivo' : 'pronto')), [])
   useEffect(() => {
     // garantia: o cartão aparece de qualquer jeito
-    const id = setTimeout(() => aoCartao(true), 8000)
+    const id = setTimeout(() => aoCartao(true), 7000)
     return () => clearTimeout(id)
   }, [aoCartao])
   return (
@@ -21,7 +21,7 @@ export default function App() {
       <Significado />
       <Contato />
       <Guia aoCartao={aoCartao} />
-      <Intro />
+      <Isca />
     </main>
   )
 }

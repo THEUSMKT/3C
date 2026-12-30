@@ -1,4 +1,3 @@
-import { CAMERAS } from '../clipes'
 import Icone from './Icones'
 import Pouso from './Pouso'
 
@@ -6,26 +5,10 @@ import Pouso from './Pouso'
 export type Cartao = '' | 'vivo' | 'pronto'
 
 /** Palco da abertura: o lugar do mascote-guia (Guia.tsx), o chão e o cartão dos estudos, que nasce na ponta do dedo dele. */
-/** onde ficam os pés dele dentro da caixa */
-const c = CAMERAS.hero
-const PES = { left: `${(0.5 - c.x / c.vh) * 100}%`, top: `${(0.5 + c.y / c.vh) * 100}%` }
-
 export default function Abertura({ cartao, aoAbrir }: { cartao: Cartao; aoAbrir: () => void }) {
   return (
     <div className="abertura" data-chegou={cartao ? '' : undefined}>
       <span className="chao" aria-hidden />
-      {/* suspense: algo está chegando onde ele vai aparecer; some quando ele aponta */}
-      <div className="portal" style={PES} aria-hidden>
-        <i />
-        <i />
-        <i />
-        <em />
-        <p>
-          Olha quem vem aí<b>.</b>
-          <b>.</b>
-          <b>.</b>
-        </p>
-      </div>
       <Pouso
         lugar={0}
         clipe="hero"

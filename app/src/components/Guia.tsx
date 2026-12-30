@@ -403,6 +403,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     // ---------- entrada
     const entrar = () => {
       if (performance.now() < guia.liberaEm || !pronto(vs, 'entrada')) return
+      guia.entrada = vs.currentTime
       if (!vs.ended) tocar(vs)
       const l = lugares[0]
       const n = limitar(Math.round(tempoDe(vs) * 30), 0, POSICAO.length - 1)

@@ -106,6 +106,7 @@ function corpo(x){
  ${(x.blocos||[]).map(b=>`<div class="bloco"><small>${esc(b.rotulo)}</small><p>${esc(b.texto)}</p>${b.tela?`<p class="tela">Na tela: ${esc(b.tela)}</p>`:''}</div>`).join('')}
  ${x.cta?`<div class="box"><span class="sec">Chamada final</span><p class="txt">${esc(x.cta)}</p></div>`:''}
  ${x.legenda?`<div class="box"><span class="sec">Legenda</span><p class="txt">${esc(x.legenda)}</p></div>`:''}
+ ${a.producao?`<div class="box"><span class="sec">Como produzir</span><p class="txt">${esc(a.producao)}</p></div>`:''}
  ${a.porque?`<div class="box"><span class="sec">Por que funciona</span><p class="txt">${esc(a.porque)}</p></div>`:''}
  ${a.ajustes?.length?`<div class="box"><span class="sec">O que a IA melhorou</span><p class="txt">${a.ajustes.map(j=>'• '+esc(j)).join('\n')}</p></div>`:''}
  ${x.original?`<div class="box"><span class="sec">Ideia original</span><p class="txt">${esc(x.original)}</p></div>`:''}

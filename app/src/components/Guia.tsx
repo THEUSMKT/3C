@@ -96,17 +96,32 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         p = (async () => {
           const base = `./mascote/${n}-${CLIPES[n].base[tamanhoIdeal(CLIPES[n], lugares[lugarDo(n)].lado)]}`
           const url = base + (!semAv1 && (await prefereAv1()) ? '.av1.mp4' : '.mp4')
-          try {
-            const r = await fetch(url)
-            if (!r.ok) return url
-            return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' }))
-          } catch {
-            return url
+          for (let vez = 0; vez < 2; vez++) {
+            try {
+              const r = await fetch(url)
+              if (r.ok) return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' }))
+            } catch {
+              // rede oscilou: tenta mais uma vez
+            }
           }
+          guardados.delete(n) // da próxima vez baixa de novo
+          return url
         })()
         guardados.set(n, p)
       }
       return p
+    }
+    /** um arquivo de cada vez, na ordem em que a pessoa vai precisar */
+    let adiantando = false
+    const adiantar = async () => {
+      if (adiantando || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
+      adiantando = true
+      for (const l of LUGARES) {
+        for (const n of [l, `salto-${l}`] as NomeClipe[]) {
+          if (!vivo) return
+          await pegar(n)
+        }
+      }
     }
     const por = async (v: HTMLVideoElement, n: NomeClipe) => {
       if (v.dataset.clipe === n) return
@@ -129,6 +144,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         v.dataset.pronto = '1'
       }
       v.play().then(fim, (e: DOMException) => e?.name !== 'AbortError' && fim())
+      setTimeout(fim, 700) // há aparelho em que o play não responde
     }
     const pronto = (v: HTMLVideoElement, n: NomeClipe) => v.dataset.clipe === n && v.dataset.pronto === '1' && !v.seeking && v.readyState >= 2 && v.videoWidth > 0
     const outro = () => (laco === va ? vb : va)
@@ -158,11 +174,16 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     const tocar = (v: HTMLVideoElement) => {
       if (!v.paused || !v.dataset.pronto) return
       tentativa = performance.now()
-      v.play().catch((e: DOMException) => {
-        // modo de pouca energia: imagens paradas; tenta de novo a cada toque
-        if (e?.name === 'NotAllowedError') desistir()
-      })
+      v.play().catch(() => {}) // recusado (pouca energia): o vídeo é movido quadro a quadro
     }
+
+    /** plano B quando o aparelho não toca o vídeo: pula de quadro em quadro, e o corpo continua se mexendo */
+    const arrastar = (v: HTMLVideoElement, t: number) => {
+      if (!v.paused) v.pause()
+      relogio.delete(v)
+      if (!v.seeking && Math.abs(v.currentTime - t) > 0.03) v.currentTime = t
+    }
+    let braco = { v: va, clipe: '', t: -1, em: 0, quadro: 0, manual: false }
 
     // ---------- desenho
     let vestido = ''
@@ -224,7 +245,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     }
 
     // ---------- salto
-    let voo = { clipe: 'salto-hero' as NomeClipe, x0: 0, y0: 0, u0: 0, de: 0, para: 0, pedido: 0, usa: false, liga: 0, tau: 0, pousou: false, desvio: 0, x1: 0, y1: 0, u1: 0, ax: 0, ay: 0 }
+    let voo = { clipe: 'salto-hero' as NomeClipe, x0: 0, y0: 0, u0: 0, de: 0, para: 0, pedido: 0, usa: false, arrasta: false, liga: 0, tau: 0, pousou: false, desvio: 0, x1: 0, y1: 0, u1: 0, ax: 0, ay: 0 }
     let proximo = -1
     const partir = (k: number) => {
       if (fase === 'salto') {
@@ -241,7 +262,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       proximo = -1
       const l = lugares[atual]
       direcao = k > atual ? 1 : -1
-      voo = { clipe: `salto-${LUGARES[k]}`, x0: l.x, y0: l.y, u0: l.u, de: atual, para: k, pedido: performance.now(), usa: false, liga: 0, tau: 0, pousou: false, desvio: -1, x1: 0, y1: 0, u1: 0, ax: l.x, ay: l.y }
+      voo = { clipe: `salto-${LUGARES[k]}`, x0: l.x, y0: l.y, u0: l.u, de: atual, para: k, pedido: performance.now(), usa: false, arrasta: false, liga: 0, tau: 0, pousou: false, desvio: -1, x1: 0, y1: 0, u1: 0, ax: l.x, ay: l.y }
       fase = 'salto'
       cm.dataset.voando = ''
       void por(vs, `salto-${LUGARES[k]}`)
@@ -249,6 +270,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     }
     const decolar = (agora: number) => {
       voo.usa = pronto(vs, voo.clipe)
+      voo.arrasta = false
       voo.liga = agora
       laco.pause()
       if (voo.usa) {
@@ -270,18 +292,24 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         const q = limitar((agora - voo.pedido) / 90)
         const l = { x: voo.x0, y: voo.y0 }
         colocar(l.x, l.y, 1, 1 + 0.05 * q, 1 - 0.09 * q)
-        if (q < 1 || (!pronto(vs, nome) && agora - voo.pedido < (visivel(voo.de) > 0.15 ? 260 : 900))) return // fora da tela, dá para esperar mais
+        if (q < 1 || (!pronto(vs, nome) && agora - voo.pedido < (visivel(voo.de) > 0.15 ? 650 : 900))) return // fora da tela, dá para esperar mais
         decolar(agora)
         visto = { t: 0, em: agora }
       }
-      // relógio: o do vídeo, suavizado entre quadros; se ele travar, o da página
-      if (voo.usa) {
+      // o clipe chegou com ele já no ar: veste o movimento assim mesmo
+      if (!voo.usa && vs.dataset.clipe === nome && vs.dataset.pronto === '1' && vs.readyState >= 2) voo.usa = voo.arrasta = true
+      // relógio: o do vídeo, suavizado entre quadros; se ele travar, o da página (e o vídeo é arrastado junto)
+      if (voo.usa && !voo.arrasta) {
         const t = tempoDe(vs)
         if (t > visto.t + 0.001) visto = { t, em: agora }
-        else if (agora - visto.em > 320 && !vs.ended) voo.usa = false
-        voo.tau = Math.max(voo.tau, Math.min(visto.t + Math.min(0.045, (agora - visto.em) / 1000), FIM))
-        if (!voo.usa) voo.liga = agora - voo.tau * 1000
-      } else voo.tau = Math.min(FIM, (agora - voo.liga) / 1000)
+        else if (agora - visto.em > 200 && !vs.ended) {
+          voo.arrasta = true
+          voo.liga = agora - voo.tau * 1000
+        }
+        if (!voo.arrasta) voo.tau = Math.max(voo.tau, Math.min(visto.t + Math.min(0.045, (agora - visto.em) / 1000), FIM))
+      }
+      if (!voo.usa || voo.arrasta) voo.tau = Math.min(FIM, (agora - voo.liga) / 1000)
+      if (voo.arrasta) arrastar(vs, Math.min(voo.tau, FIM - 0.05))
       const { tau } = voo
       const l = lugares[voo.para]
       const p = limitar((tau - SAI) / (POUSA - SAI))
@@ -386,8 +414,15 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         if (!laco.paused) laco.pause()
         return decidir() // rolou para longe enquanto ele ainda entrava ou saltava
       }
-      if (laco.paused && agora - tentativa > 1200) tocar(laco)
-      if (!pronto(laco, n)) return
+      if (laco.dataset.clipe !== n) return void por(laco, n)
+      if (laco.dataset.pronto !== '1' || laco.readyState < 2) return
+      // ficou meio segundo sem andar: passa a mover na mão
+      if (braco.v !== laco || braco.clipe !== n || (!braco.manual && (agora - braco.quadro > 400 || laco.currentTime !== braco.t)))
+        braco = { v: laco, clipe: n, t: laco.currentTime, em: agora, quadro: agora, manual: false }
+      braco.quadro = agora
+      if (!braco.manual && agora - braco.em > 500) braco = { ...braco, manual: true, t: laco.currentTime, em: agora }
+      if (braco.manual) arrastar(laco, (braco.t + (agora - braco.em) / 1000) % (CLIPES[n].dur - 0.05))
+      else if (laco.paused && agora - tentativa > 600) tocar(laco)
       if (laco.currentTime === 0 && agora - espera < 400) return // segura o último quadro do salto
       const troca = !ultimo.startsWith(`${n} `)
       const q = pintar(laco, n, 0)
@@ -449,11 +484,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
           atual = 0
           partir(proximo)
         } else comecarEm(0)
-      } else if (fase === 'laco') {
-        const l = lugares[atual]
-        const naTela = l.y - scrollY > 0 && l.y - l.u * ALTURA - scrollY < innerHeight
-        if (!naTela) sinal.em = agora
-        else if (congelado(laco, agora, 2000)) desistir() // fica a imagem parada, já apontando
       }
     }
 
@@ -568,6 +598,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       guia.mudar('parado')
       cartao.current(false)
       comecarEm(inicial)
+      void adiantar()
     } else {
       guia.mudar('espera')
       fase = 'entrada'
@@ -575,6 +606,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       vs.addEventListener('playing', () => {
         memoria.marcar()
         void por(laco, 'hero') // o laço só baixa depois que a entrada começou
+        void adiantar()
       }, { once: true })
       limite = window.setTimeout(() => guia.ler() === 'espera' && desistir(), ESPERA_MAXIMA)
     }

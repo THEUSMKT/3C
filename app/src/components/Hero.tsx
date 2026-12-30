@@ -36,7 +36,7 @@ export default function Hero({ cartao }: { cartao: Cartao }) {
       </header>
       <div className="hero-texto">
         <h1>Mais clientes para&nbsp;a&nbsp;sua empresa.</h1>
-        <p className="linha">Sites, redes sociais e marketing.</p>
+        <p className="linha">Sites, redes sociais e marketing<span className="publico"> para pequenas e médias empresas</span>.</p>
         <Acoes className="so-desk" />
       </div>
       <div className="hero-palco">

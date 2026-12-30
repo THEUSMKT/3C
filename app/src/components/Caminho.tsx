@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
+import { LINK_CONTATO } from '../config'
 import { guia } from '../guia'
 import { limitar, rolarAte, useMenosMovimento, useRolagem } from '../movimento'
 import Icone from './Icones'
@@ -66,7 +67,7 @@ export default function Caminho({ children }: { children: ReactNode }) {
     if (barra.dataset.atual !== `${atual}`) {
       barra.dataset.atual = `${atual}`
       // na última parte, os três ficam acesos
-      barra.querySelectorAll('a').forEach((a, i) => (i === atual || atual === 3 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')))
+      barra.querySelectorAll('div a').forEach((a, i) => (i === atual || atual === 3 ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')))
     }
   })
   return (
@@ -82,6 +83,9 @@ export default function Caminho({ children }: { children: ReactNode }) {
             </Rolar>
           ))}
         </div>
+        <a className="passos-zap" href={LINK_CONTATO} target="_blank" rel="noopener noreferrer" aria-label="Chamar a 3C no WhatsApp">
+          WhatsApp
+        </a>
       </nav>
       {children}
     </div>

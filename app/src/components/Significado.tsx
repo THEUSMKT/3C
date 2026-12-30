@@ -6,6 +6,7 @@ import Caminho, { PASSOS, Proximo } from './Caminho'
 import { Rede } from './Cenas'
 import type { Desenho } from './Cenas'
 import Conversas from './Conversas'
+import Duvidas from './Duvidas'
 import Entrega from './Entrega'
 import Equipe from './Equipe'
 import Pouso from './Pouso'
@@ -17,18 +18,21 @@ const ETAPAS = [
     clipe: 'conectar',
     palavra: 'Conectar',
     linha: 'Redes sociais e marketing para chegar a quem compra.',
+    itens: ['3 vídeos e 2 posts por semana', 'Captação do mês em um dia só'],
     alt: 'Mascote da 3C de braços abertos, no centro de uma rede de conexões',
   },
   {
     clipe: 'criar',
     palavra: 'Criar',
     linha: 'Sites e posts com a cara da sua empresa.',
+    itens: ['Página própria da sua empresa', 'No ar em até 24h após fechar'],
     alt: 'Mascote da 3C montando o site de uma empresa com a ponta do dedo',
   },
   {
     clipe: 'converter',
     palavra: 'Converter',
     linha: 'Um caminho direto da visita até o seu WhatsApp.',
+    itens: ['Botão direto para o WhatsApp', 'Análise todo mês do que deu certo'],
     alt: 'Mascote da 3C comemorando a chegada de um cliente',
   },
 ] as const
@@ -50,6 +54,11 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
       <div className="etapa-texto">
         <h3>{e.palavra}</h3>
         <p className="linha">{e.linha}</p>
+        <ul className="itens">
+          {e.itens.map((i) => (
+            <li key={i}>{i}</li>
+          ))}
+        </ul>
       </div>
       <div className="etapa-cena">
         <Pouso
@@ -89,6 +98,7 @@ export default function Significado() {
         </section>
         <Entrega />
         <Equipe />
+        <Duvidas />
         <Proximo para="contato" nome="Diagnóstico grátis" />
       </div>
     </Caminho>

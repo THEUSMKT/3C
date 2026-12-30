@@ -8,6 +8,7 @@ export default function Contato() {
       <div className="malha" aria-hidden />
       <div className="contato-texto">
         <h2>Vamos falar da sua empresa?</h2>
+        <p className="contato-linha">Conta onde você quer chegar. A gente mostra o caminho.</p>
         <Botao />
         <Instagram />
       </div>

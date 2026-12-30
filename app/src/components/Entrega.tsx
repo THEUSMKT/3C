@@ -12,7 +12,7 @@ export default function Entrega() {
         <div className="entrega-pagina">
           <div>
             <h3>Página própria e profissional para a sua empresa.</h3>
-            <p>Página entregue em até 24 horas.</p>
+            <p>Entregue em até 24 horas depois de fechar.</p>
           </div>
           <div className="relogio" aria-hidden>
             <svg viewBox="0 0 200 200">
@@ -27,7 +27,7 @@ export default function Entrega() {
           </div>
         </div>
         <ul>
-          <li>Posts e redes sociais com a cara da sua empresa.</li>
+          <li>3 vídeos e 2 posts por semana, gravados em um dia só.</li>
           <li>Caminho direto até o seu WhatsApp.</li>
         </ul>
       </div>

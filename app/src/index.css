@@ -433,3 +433,26 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 @keyframes isca-onda { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(2.2); } }
 @keyframes isca-faisca { from { opacity: 1; transform: translateY(-10px); } to { opacity: 0; transform: translateY(-62px) scaleY(0.3); } }
 @media (prefers-reduced-motion: reduce) { .isca { display: none; } }
+
+.passos { grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.passos .passos-zap { display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 17px; background: #25d366; color: #04210f; font-size: 0.8rem; font-weight: 800; }
+.passos .passos-zap::after { inset: -6px; }
+.passos:not([data-presa]) { grid-template-columns: 1fr; }
+.passos:not([data-presa]) .passos-zap { display: none; }
+.itens { display: grid; gap: 4px; margin-top: 10px; font-size: 0.92rem; line-height: 1.3; font-weight: 500; }
+.itens li { display: flex; gap: 8px; }
+.itens li::before { content: '✓'; color: #fc5f00; font-weight: 800; }
+.duvidas { padding: 56px var(--lado) 40px; border-top: 1px solid var(--linha); max-width: 760px; margin-inline: auto; }
+.duvidas h2 { font-size: clamp(1.9rem, 8vw, 2.8rem); line-height: 1.1; }
+.duvidas ol { counter-reset: n; display: grid; gap: 10px; margin: 24px 0 28px; }
+.duvidas ol li { counter-increment: n; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; padding: 14px; border: 1px solid var(--fio); border-radius: 12px; }
+.duvidas ol li::before { content: counter(n); grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fc5f00; color: var(--noite); font-weight: 800; }
+.duvidas ol span { color: var(--claro); font-size: 0.95rem; }
+.duvidas details { border-bottom: 1px solid var(--fio); }
+.duvidas summary { display: flex; justify-content: space-between; gap: 12px; padding: 16px 2px; font-weight: 600; cursor: pointer; list-style: none; }
+.duvidas summary::-webkit-details-marker { display: none; }
+.duvidas summary::after { content: '+'; color: #fc5f00; font-weight: 800; }
+.duvidas details[open] summary::after { content: '−'; }
+.duvidas details p { padding: 0 2px 16px; color: var(--claro); }
+.contato-linha { margin-top: 0.8rem; color: var(--claro); }
+@media (max-height: 620px) and (max-width: 767px) { .publico { display: none; } }

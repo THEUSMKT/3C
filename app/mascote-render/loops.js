@@ -106,3 +106,12 @@ let CROP=[0,0,1,1];
 async function abreClipe(n,S,ss,recorte){CROP=recorte||CROP;const W=Math.round((CROP[2]-CROP[0])*S),Hh=Math.round((CROP[3]-CROP[1])*S);await boot(W,Hh,ss);if(window.INITERR)return window.INITERR;const c=CLIPES[n];TL={fim:1e9,linhas:[]};CENA={CAM:[{t:0,cut:1,...c.cam}],root:R0,props(){},...c};malhas();texturas();initSim();if(CENA.E||CENA.S)advance(CENA.n0);else advance(Math.round(CENA.D*FPS)-1);NF=Math.round(CENA.D*FPS);return null}
 function quadro(k,tipo){const n=CENA.E||CENA.S?k+CENA.n0:k+NF;advance(n);const t=n/FPS,c=CENA.cam,d=c.vh/2/Math.tan(c.fov/2),Pi=(c.pitch||0)*D2R;const at=[c.at[0]+SM.r.x,c.at[1],c.at[2]],eye=[at[0],at[1]+Math.sin(Pi)*d,Math.cos(Pi)*d];const rg=SM.rg,[v,ix]=clothMesh();GLR.cloth(v,ix);EXTRA=[];const list=[...rg.list];CENA.props(t,(...a)=>list.push(pr(...a)),(...a)=>list.push(im(...a)),rg);list.push(...EXTRA);
  GLR.render({list,face:SM.face,time:t,ringA:0,pulse:0,env:{bloom:CENA.bl??.12,hl:.3},blobs:[[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]]},{fov:c.fov,eye,at,roll:0,crop:CROP,lw:CENA.lw||1.4},{back:fxB,front:fxF});return CV.toDataURL('image/png')}
+
+// SOCO (entrada nova, 1,7 s): ja em guarda no lugar, arma o braco, soca a logo que chega em 0,72 s e assenta no inicio do laco.
+CLIPES.soco={...CLIPES.hero,E:undefined,n0:Math.round(6.3*FPS),pose:undefined,passo:undefined,piscaI:undefined,S:{t0:6.3,vira:1.75,root:()=>({air:0}),
+ K:[{t:0,L:A('forca',{p:[.75,-.35,1.15]}),R:A('forca',{p:[.75,-.35,1.15]}),pel:[0,-.35,0],pelR:[6,0,0],sp:[9,0,0],hd:[2,0,0],sq:[.95],hsz:[1,1],wind:[0,0,0],st:[.82,.22],tilt:[0,0,0]},
+    {t:.34,R:A('soco',{p:[1.35,-.2,-.35]}),L:A('forca',{p:[.6,-.1,1.4]}),pel:[0,-.55,-.2],pelR:[8,-24,0],sp:[4,-34,6],hd:[4,26,-4],sq:[.90],wind:[-10,8,-6]},
+    {t:.60,R:A('soco',{p:[.72,-.22,2.4]}),L:A('forca',{p:[1.0,-.9,.2]}),pel:[.05,-.25,.35],pelR:[-3,4,0],sp:[9,7,-3],hd:[-2,-6,4],sq:[1.08],hsz:[2.25,1],wind:[-6,-28,8]},
+    {t:1.02,R:A('forca',{p:[.75,-.2,1.3]}),L:A('cintura'),pel:[-.04,0,0],pelR:[0,0,2],sp:[-4,4,-2],hd:[0,8,-4],sq:[1],hsz:[1,1],st:[.66,.08],wind:[-10,0,-4]},
+    {t:1.20,...PONTA}],
+ EX:[[0,'padrao','padrao','reto'],[.5,'animado','animado','riso'],[1.15,'feliz','feliz','riso']]}};

@@ -6,9 +6,9 @@ from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from grava import CLIPES
 cv2.setNumThreads(1)
 M=os.environ.get('MESTRES','/home/claude/work/v2/render/mestres'); CALHA=16
-INICIO={'entrada':0,'hero':0,'conectar':20,'criar':120,'converter':110,'junto':20,'cta':15}   # quadro de inicio do laco (pose calma)
+INICIO={'soco':0,'entrada':0,'hero':0,'conectar':20,'criar':120,'converter':110,'junto':20,'cta':15}   # quadro de inicio do laco (pose calma)
 # lado da caixa da camera (px) em cada tamanho: p = celular simples, m = celular 3x e monitor comum, g = tela retina grande
-BASE={k:dict(p=800,m=1200,g=1600) for k in('entrada','hero','salto-hero')}; PADRAO=dict(p=825,m=1200,g=1575)
+BASE={k:dict(p=800,m=1200,g=1600) for k in('soco','entrada','hero','salto-hero')}; PADRAO=dict(p=825,m=1200,g=1575)
 def dims(n,tam):
     S,cr=CLIPES[n];s=BASE.get(n,PADRAO)[tam]; f=lambda v:int(round(v*s/2)*2); return f(cr[2]-cr[0]),f(cr[3]-cr[1])
 def quadros(n,W,H,maxq=None):

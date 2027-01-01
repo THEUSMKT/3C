@@ -35,7 +35,19 @@ export default function Hero({ cartao }: { cartao: Cartao }) {
         <Instagram />
       </header>
       <div className="hero-texto">
-        <h1>Mais clientes para&nbsp;a&nbsp;sua empresa.</h1>
+        <h1 className="manchete">
+          <span className="m1">
+            <span>
+              <i>Mais</i>
+            </span>{' '}
+            <span>
+              <i>clientes</i>
+            </span>
+          </span>{' '}
+          <span className="m2">
+            <span>para a sua empresa</span>
+          </span>
+        </h1>
         <p className="linha">Sites, redes sociais e marketing<span className="publico"> para pequenas e médias empresas</span>.</p>
         <Acoes className="so-desk" />
       </div>

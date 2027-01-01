@@ -1,21 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { direto, guia } from '../guia'
 
-/** onde a mão dele acena na entrada, em fração da caixa da abertura */
-const MAO = { x: 0.425, y: 0.3 }
-/** instante do clipe de entrada em que a mão já está no lugar */
-const PEGA = 0.4
-const VOO = 1500
+/** onde o punho dele acerta, em fração da caixa da abertura */
+const ALVO = { x: 0.435, y: 0.277 }
+/** instante do clipe do soco em que o braço chega na frente */
+const IMPACTO = 0.74
 /** só na primeira visita, e só quando a página abre no topo */
 const mostrar = !direto && !location.hash && scrollY < 10
-if (mostrar) guia.liberaEm = performance.now() + 1100
 
 const bezier = (a: number, b: number, c: number, d: number, t: number) => {
   const u = 1 - t
   return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d
 }
 
-/** O símbolo da 3C sobrevoa a página até a mão do mascote, que o agarra ao surgir. */
+/** A logo da 3C risca a página e o mascote acerta um soco nela. */
 export default function Isca() {
   const [viva, setViva] = useState(mostrar)
   const ref = useRef<HTMLDivElement>(null)
@@ -23,28 +21,41 @@ export default function Isca() {
   useEffect(() => {
     if (!viva) return
     const el = ref.current!
+    const rastro = el.querySelector<HTMLElement>('.isca-rastro')!
     const inicio = performance.now()
     let quadro = 0
-    let pegou = 0
+    let t = 0
+    let antes = inicio
+    let ponto = { x: 0, y: 0 }
+    let pegou = false
     let fim = 0
     const passo = (agora: number) => {
       const caixa = document.querySelector('.abertura')?.getBoundingClientRect()
-      if (!caixa || scrollY > 40) return setViva(false) // a pessoa já seguiu em frente
-      const x1 = caixa.left + caixa.width * MAO.x
-      const y1 = caixa.top + caixa.height * MAO.y
-      const t = Math.min(1, (agora - inicio) / VOO)
-      const s = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
+      if (!caixa || scrollY > 40 || guia.ler() === 'parado' || agora - inicio > 5000) return setViva(false)
+      const x1 = caixa.left + caixa.width * ALVO.x
+      const y1 = caixa.top + caixa.height * ALVO.y
+      // o relógio é o do vídeo; entre um quadro e outro, o da página
+      const v = guia.entrada
+      t = v > 0 ? Math.max(v, Math.min(t + (agora - antes) / 1000, v + 0.045)) : 0
+      antes = agora
+      const s = Math.min(1, t / IMPACTO) ** 1.25
       const w = innerWidth
-      let x = bezier(w + 60, -w * 0.15, w * 1.05, x1, s)
-      let y = bezier(y1 * 0.5, y1 * 0.02, y1 * 0.9, y1, s)
-      // chegou e ele ainda não: fica flutuando no canto, esperando
-      if (t === 1 && !pegou) y += Math.sin(agora / 150) * 6
+      const x = pegou ? x1 : bezier(w + 70, w * 0.1, -w * 0.12, x1, s)
+      const y = pegou ? y1 : bezier(y1 * 0.75, -y1 * 0.05, y1 * 1.25, y1, s)
       el.style.transform = `translate(${x}px, ${y}px)`
-      const agarrar = (t === 1 && guia.entrada >= PEGA) || guia.ler() === 'parado' || agora - inicio > 5200
-      if (agarrar && !pegou) {
-        pegou = agora
+      el.style.opacity = t > 0 ? '1' : '0'
+      if (!pegou) {
+        el.querySelector('img')!.style.transform = `rotate(${s * 720}deg) scale(${1.25 - 0.4 * s})`
+        const ang = Math.atan2(ponto.y - y, ponto.x - x)
+        rastro.style.transform = `rotate(${ang}rad) scaleX(${Math.min(1.3, Math.hypot(x - ponto.x, y - ponto.y) / 18)})`
+        ponto = { x, y }
+      }
+      if (t >= IMPACTO && !pegou) {
+        pegou = true
+        el.querySelector('img')!.style.transform = ''
         el.dataset.pegou = ''
-        fim = window.setTimeout(() => setViva(false), 700)
+        navigator.vibrate?.(35)
+        fim = window.setTimeout(() => setViva(false), 800)
       }
       quadro = requestAnimationFrame(passo)
     }
@@ -58,10 +69,13 @@ export default function Isca() {
   if (!viva) return null
   return (
     <div ref={ref} className="isca" aria-hidden>
-      <img src="./marca/simbolo.webp" alt="" />
+      <span className="isca-rastro" />
+      <i className="isca-clarao" />
       <i className="isca-onda" />
-      {Array.from({ length: 10 }, (_, i) => (
-        <i key={i} className="isca-faisca" style={{ rotate: `${i * 36}deg` }} />
+      <i className="isca-onda" />
+      <img src="./marca/simbolo.webp" alt="" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <i key={i} className="isca-faisca" style={{ rotate: `${i * 30}deg` }} />
       ))}
     </div>
   )

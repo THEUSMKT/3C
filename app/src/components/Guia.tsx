@@ -6,16 +6,9 @@ import { limitar, useMenosMovimento } from '../movimento'
 import { criarPintor, prefereAv1 } from '../video'
 import type { Efeito } from '../video'
 
-/** Entrada: posição do corpo (unidades da cena) em cada quadro. Gerado por mascote-render (posX em loops.js). */
-const POSICAO = [
-  -7.4, -6.708, -6.125, -5.643, -5.252, -4.941, -4.703, -4.527, -4.403, -4.323, -4.278, -4.256, -4.25, -4.25, -4.25, -4.25, -4.25, -4.25, -4.25,
-  -4.25, -4.25, -4.25, -4.25, -4.25, -4.25, -4.135, -3.993, -3.829, -3.643, -3.44, -3.222, -2.991, -2.75, -2.503, -2.251, -1.999, -1.747, -1.5,
-  -1.259, -1.028, -0.81, -0.607, -0.421, -0.257, -0.115, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-]
 const LUGARES: NomeLaco[] = ['hero', 'conectar', 'criar', 'converter', 'junto', 'cta']
-const QUADRO_CARTAO = 51 // o braço chega à posição de apontar (1,7 s)
-const ESPERA_MAXIMA = 5200 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
+const QUADRO_CARTAO = 31 // logo depois do soco
+const ESPERA_MAXIMA = 4200 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
 // tempos do salto, em segundos do clipe
 const SAI = 0.18
 const POUSA = 0.92
@@ -132,7 +125,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       v.loop = v !== vs
       v.src = src
       v.load()
-      if (n === 'entrada' || (v === laco && fase === 'laco')) v.dataset.pronto = '1'
+      if (n === 'soco' || (v === laco && fase === 'laco')) v.dataset.pronto = '1'
       else aquecer(v, n)
     }
     /** O iPhone só decodifica um vídeo depois do primeiro play: toca um instante, volta ao começo e espera a vez. */
@@ -435,26 +428,20 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       guia.ouvintes.get(atual)?.((tempoDe(laco) + CLIPES[n].ini) % CLIPES[n].dur)
     }
 
-    // ---------- entrada
+    // ---------- entrada: parado no lugar, ele soca a logo que vem voando (Isca.tsx anda no relógio deste vídeo)
     const entrar = () => {
-      if (performance.now() < guia.liberaEm || !pronto(vs, 'entrada')) return
+      if (!pronto(vs, 'soco')) return
       guia.entrada = vs.currentTime
       if (!vs.ended) tocar(vs)
       const l = lugares[0]
-      const n = limitar(Math.round(tempoDe(vs) * 30), 0, POSICAO.length - 1)
-      const x = l.x + POSICAO[n] * l.u
-      // no computador ele sai do escuro, na borda do palco; no celular, da borda da tela
-      const palco = pousos[0]!.closest('.hero-palco')!.getBoundingClientRect().left
-      vestir('entrada')
-      const e = (palco > 1 ? palco - x - px.esq : -1e4) * dpr()
-      const f = palco > 1 ? innerWidth * 0.075 * dpr() : 0
-      if (pintar(vs, 'entrada', 0, [e, e + f]) < 0) return
-      colocar(x, l.y)
-      if (n >= POSICAO.length - 26) sombra.style.opacity = '0.75'
-      sombra.style.transform = `translate3d(${x}px,${l.y}px,0) scale(${(l.u * 0.42).toFixed(3)})`
+      vestir('soco')
+      if (pintar(vs, 'soco', 0) < 0) return
+      assentar()
+      const n = Math.round(tempoDe(vs) * 30)
       if (n >= QUADRO_CARTAO) cartao.current(true)
       if (vs.ended || proximo > 0 || melhor() !== 0) {
         cartao.current(true)
+        guia.entrada = 9
         if (!pronto(laco, 'hero') && proximo < 1 && melhor() === 0) return
         fase = 'laco'
         espera = performance.now()
@@ -462,6 +449,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         if (proximo > 0) return partir(proximo) // tocou no botão antes de ele acabar de entrar
         tocar(laco)
       }
+      sombra.style.transform = `translate3d(${l.x}px,${l.y}px,0) scale(${(l.u * 0.42).toFixed(3)})`
     }
 
     // ---------- vigia: vídeo que congela (rede, iPhone economizando) não pode prender o mascote numa pose
@@ -478,6 +466,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         // larga a entrada e segue para o laço apontando
         vs.pause()
         cartao.current(true)
+        guia.entrada = 9
         sinal.em = agora
         if (proximo > 0) {
           fase = 'laco'
@@ -577,7 +566,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         semAv1 = true
         guardados.clear()
         void por(v, n)
-      } else if (n === 'entrada') desistir()
+      } else if (n === 'soco') desistir()
     }
     const perdeu = (e: Event) => {
       e.preventDefault()
@@ -602,7 +591,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     } else {
       guia.mudar('espera')
       fase = 'entrada'
-      void por(vs, 'entrada')
+      void por(vs, 'soco')
       vs.addEventListener('playing', () => {
         memoria.marcar()
         void por(laco, 'hero') // o laço só baixa depois que a entrada começou

@@ -21,8 +21,8 @@ const caixa = (x0: number, y0: number, x1: number, y1: number): [number, number,
 const BASE_HERO = { p: 800, m: 1200, g: 1600 }
 
 export const CLIPES = {
-  // entrada toca uma vez; hero é o laço que vem em seguida
-  entrada: { dur: 2.5, ini: 0, recorte: caixa(0.16, 0.02, 0.945, 1), base: BASE_HERO },
+  // soco toca uma vez na entrada (ele soca a logo); hero é o laço que vem em seguida
+  soco: { dur: 1.7, ini: 0, recorte: caixa(0.045, -0.02, 0.95, 1.02), base: BASE_HERO },
   hero: { dur: 8, ini: 0, recorte: caixa(0.185, 0.02, 0.945, 1), base: BASE_HERO },
   conectar: { dur: 5, ini: 20 / 30, recorte: recorte(0.11083, 928, 1024, 1200), base: BASE },
   criar: { dur: 6, ini: 120 / 30, recorte: recorte(0.1171, 688, 1040, 1200), base: BASE },

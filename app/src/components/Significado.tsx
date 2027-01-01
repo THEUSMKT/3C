@@ -5,9 +5,9 @@ import { useVisto } from '../movimento'
 import Caminho, { PASSOS, Proximo } from './Caminho'
 import { Rede } from './Cenas'
 import type { Desenho } from './Cenas'
-import Conversas from './Conversas'
 import Duvidas from './Duvidas'
 import Entrega from './Entrega'
+import Funil, { Fluxo } from './Funil'
 import Equipe from './Equipe'
 import Pouso from './Pouso'
 import Simbolo from './Simbolo'
@@ -18,7 +18,7 @@ const ETAPAS = [
     clipe: 'conectar',
     palavra: 'Conectar',
     linha: 'Redes sociais e marketing para chegar a quem compra.',
-    itens: ['3 vídeos e 2 posts por semana', 'Captação do mês em um dia só'],
+    itens: ['Conteúdo para o mês inteiro', 'Captação de tudo em um dia só'],
     alt: 'Mascote da 3C de braços abertos, no centro de uma rede de conexões',
   },
   {
@@ -31,9 +31,9 @@ const ETAPAS = [
   {
     clipe: 'converter',
     palavra: 'Converter',
-    linha: 'Um caminho direto da visita até o seu WhatsApp.',
-    itens: ['Botão direto para o WhatsApp', 'Análise todo mês do que deu certo'],
-    alt: 'Mascote da 3C comemorando a chegada de um cliente',
+    linha: 'Marketing e página não são enfeite: são para trazer cliente.',
+    itens: ['Análise todo mês do que deu certo'],
+    alt: 'Mascote da 3C comemorando no fim do funil que leva até o cliente',
   },
 ] as const
 
@@ -48,12 +48,12 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
     return () => void guia.ouvintes.delete(1)
   }, [e.clipe])
   return (
-    <section ref={ref} id={`passo-${indice + 1}`} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'conectar' ? '' : 'com-parede'}`}>
+    <section ref={ref} id={`passo-${indice + 1}`} className={`etapa ${indice % 2 ? 'invertida' : ''} ${e.clipe === 'criar' ? 'com-parede' : ''}`}>
       {e.clipe === 'criar' && <Vitrine />}
-      {e.clipe === 'converter' && <Conversas />}
       <div className="etapa-texto">
         <h3>{e.palavra}</h3>
         <p className="linha">{e.linha}</p>
+        {e.clipe === 'converter' && <Fluxo />}
         <ul className="itens">
           {e.itens.map((i) => (
             <li key={i}>{i}</li>
@@ -61,6 +61,7 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
         </ul>
       </div>
       <div className="etapa-cena">
+        {e.clipe === 'converter' && <Funil />}
         <Pouso
           lugar={indice + 1}
           clipe={e.clipe}

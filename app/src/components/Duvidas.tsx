@@ -7,7 +7,7 @@ const PASSO_A_PASSO = [
 const DUVIDAS = [
   ['O que é o diagnóstico?', 'É a conversa para entender o objetivo da sua empresa, como aparecer mais, e montar o que vamos fazer para chegar lá.'],
   ['Em quanto tempo a página fica pronta?', 'Em até 24 horas, contadas a partir do momento em que fechamos.'],
-  ['Como funcionam as redes sociais?', 'São 3 vídeos e 2 posts por semana. A gente grava o conteúdo do mês inteiro em um único dia.'],
+  ['Como funcionam as redes sociais?', 'A gente capta em um único dia o conteúdo do mês inteiro da sua empresa, edita e acompanha os resultados.'],
   ['Quanto custa?', 'Depende do seu objetivo. No diagnóstico a gente indica o pacote que se encaixa.'],
 ]
 

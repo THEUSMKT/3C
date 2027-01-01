@@ -27,7 +27,7 @@ export default function Entrega() {
           </div>
         </div>
         <ul>
-          <li>3 vídeos e 2 posts por semana, gravados em um dia só.</li>
+          <li>Captação de conteúdo para o mês inteiro das redes da sua empresa.</li>
           <li>Caminho direto até o seu WhatsApp.</li>
         </ul>
       </div>

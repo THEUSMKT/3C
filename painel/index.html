@@ -18,7 +18,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;backgr
 </head>
 <body>
 <div id="porta" hidden><form id="entrar"><img src="logo.png" alt="Logo 3C"><h2>Painel da equipe</h2><input id="senha" type="password" autocomplete="current-password" placeholder="Senha da equipe" aria-label="Senha da equipe" required><button class="btn main">Entrar</button><p id="perro" role="alert"></p></form></div>
-<style>#escolha{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}#escolha>div{width:100%;max-width:340px;text-align:center;display:grid;gap:14px}#escolha img{width:96px;margin:auto}#nomes{display:grid;gap:12px}#nomes button{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:18px}.eu{display:flex;justify-content:space-between;align-items:center;gap:8px}.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#meus .card{padding:16px 16px 16px 20px}#meus ul{padding-left:18px}#meus .fala{padding:9px 0;border-top:1px solid var(--line)}.fala.cta{color:#ffb27a;font-weight:600}</style>
+<style>#escolha{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}#escolha>div{width:100%;max-width:340px;text-align:center;display:grid;gap:14px}#escolha img{width:96px;margin:auto}#nomes{display:grid;gap:12px}#nomes button{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:18px}.titulo{margin-top:18px}.titulo h2{font-size:19px}.titulo p{color:var(--mut);font-size:12.5px}.pega{padding:0 16px 14px 20px}.pega .btn{width:100%}.pega .dono{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:#ffb27a}.pega .dono .btn{width:auto;color:var(--tx)}.eu{display:flex;justify-content:space-between;align-items:center;gap:8px}.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#meus .card{padding:16px 16px 16px 20px}#meus ul{padding-left:18px}#meus .fala{padding:9px 0;border-top:1px solid var(--line)}.fala.cta{color:#ffb27a;font-weight:600}</style>
 <style>#porta{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}#entrar{display:grid;gap:14px;width:100%;max-width:340px;text-align:center}#entrar img{width:96px;margin:auto}#senha{font:inherit;font-size:16px;color:var(--tx);background:#0c1328;border:1px solid var(--line);border-radius:16px;padding:14px}#perro{color:#ffb27a;font-size:13px}</style>
 <main>
 <style>
@@ -37,6 +37,7 @@ h1{font-size:22px;line-height:1.15}header p{color:var(--mut);font-size:12px}
 <div class="abas" id="abas"></div>
 <section id="meus"></section>
 <section id="equipe" hidden>
+<div class="titulo"><h2>Conteúdos reserva</h2><p>Sugestões pra gravar. Toca em “Eu vou gravar esse” pra ficar registrado no teu nome.</p></div>
 <div class="stats"><div><b id="s0">–</b>aprovar</div><div><b id="s1">–</b>aprovados</div><div><b id="s2">–</b>gravados</div><div><b id="s3">–</b>postados</div></div>
 <div class="row" id="ftipo"></div>
 <div class="row" id="fstatus" style="margin-top:6px"></div>
@@ -113,10 +114,12 @@ function meus(){
  <div class="box"><span class="sec">Board na tela</span><p class="txt">${esc(v.board)}</p></div>
  <p class="lbl" style="margin-top:12px">Roteiro (o que falar)</p>${v.falas.map((f,k)=>`<p class="fala${k===v.falas.length-1?' cta':''}">${esc(f)}</p>`).join('')}
  <div class="acts"><button class="btn main" data-i="${i}">Copiar roteiro</button></div></article>`).join('')}`;
+ const meusR=itens.filter(x=>x.grava===eu);
+ if(meusR.length)$('meus').innerHTML+=`<div class="titulo"><h2>Reservas que tu escolheu</h2><p>O roteiro completo tá na aba Reservas.</p></div>${meusR.map(x=>`<article class="card"><span class="sec">${esc(TIPOS[x.tipo]||x.tipo)} · ${ST[est(x)]}</span><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></article>`).join('')}`;
 }
 function telas(){
  $('nome').textContent=eu;$('meus').hidden=aba!=='meus';$('equipe').hidden=aba!=='equipe';$('abrir').hidden=aba!=='equipe';
- chips($('abas'),[['meus','🎥 Meus vídeos'],['equipe','📋 Painel da equipe']],aba,v=>{aba=v;telas()});
+ chips($('abas'),[['meus','🎥 Meus vídeos'],['equipe','📋 Reservas']],aba,v=>{aba=v;telas()});
  meus();
 }
 function escolher(){eu='';veu.hidden=true;$('escolha').hidden=false}
@@ -153,7 +156,7 @@ function render(){
   let n=nos[x.id];if(!n){const el=document.createElement('article');el.className='card';el.dataset.id=x.id;n=nos[x.id]={el}}
   if(n.sig!==sig){n.sig=sig;const f=n.el.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA';
    const novo=x.criadoEm>visto&&visto&&x.autor!==eu&&x.autor!=='Claude';
-   n.el.innerHTML=`<button class="head" data-a="abrir" aria-expanded="${open}"><div class="tags">${novo?'<span class="tag novo">NOVO</span>':''}<span class="tag">${esc(TIPOS[x.tipo]||x.tipo)}</span>${x.quando?`<span class="tag">📅 ${esc(x.quando)}</span>`:''}<span class="tag s${est(x)}">${ST[est(x)]}</span><span class="tag">${x.autor==='Claude'?'Plano inicial':'💡 '+esc(x.autor)}</span></div><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></button>${open?corpo(x):''}`;
+   n.el.innerHTML=`<button class="head" data-a="abrir" aria-expanded="${open}"><div class="tags">${novo?'<span class="tag novo">NOVO</span>':''}<span class="tag">${esc(TIPOS[x.tipo]||x.tipo)}</span>${x.quando?`<span class="tag">📅 ${esc(x.quando)}</span>`:''}<span class="tag s${est(x)}">${ST[est(x)]}</span><span class="tag">${x.autor==='Claude'?'Plano inicial':'💡 '+esc(x.autor)}</span></div><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></button><div class="pega">${x.grava?`<div class="dono"><span>🎥 ${esc(x.grava)} gravará</span>${x.grava===eu?'<button class="btn" data-a="soltar">Desistir</button>':''}</div>`:'<button class="btn" data-a="pegar">🎥 Eu vou gravar esse</button>'}</div>${open?corpo(x):''}`;
    if(f)n.el.querySelector('textarea')?.focus()}
   if(L.children[i]!==n.el)L.insertBefore(n.el,L.children[i]||null);
  });
@@ -166,7 +169,7 @@ async function api(acao,d={}){
  const j=await r.json().catch(()=>({}));
  if(!r.ok){if(j.erro==='senha')porta('Senha errada.');throw {code:j.erro||'geral'}}
  return j}
-function msg(e){return ({aprovar:'Aprova o roteiro primeiro.',senha:'Senha errada.',sem_senha:'Falta configurar a senha do painel no Supabase (PAINEL_SENHA, 12+ caracteres).',sem_chave:'Falta configurar a chave do Gemini no Supabase (GEMINI_API_KEY).',chave_ruim:'O Google recusou a chave do Gemini. Confere ela no Supabase.',limite:'Bateu o limite grátis do Gemini. Tenta de novo mais tarde.',ia:'A IA não respondeu direito. Tenta de novo.',sumiu:'Esse roteiro foi apagado.'})[e?.code]||'Sem conexão agora. Tenta de novo.'}
+function msg(e){return ({aprovar:'Aprova o roteiro primeiro.',senha:'Senha errada.',sem_senha:'Falta configurar a senha do painel no Supabase (PAINEL_SENHA, 12+ caracteres).',sem_chave:'Falta configurar a chave do Gemini no Supabase (GEMINI_API_KEY).',chave_ruim:'O Google recusou a chave do Gemini. Confere ela no Supabase.',limite:'Bateu o limite grátis do Gemini. Tenta de novo mais tarde.',ia:'A IA não respondeu direito. Tenta de novo.',sumiu:'Esse roteiro foi apagado.',ocupado:'Outra pessoa já escolheu esse.'})[e?.code]||'Sem conexão agora. Tenta de novo.'}
 function porta(m){$('porta').hidden=false;$('perro').textContent=m||'';senha='';ls.set('senha3c','')}
 async function carregar(){
  if(!senha)return;
@@ -186,6 +189,7 @@ $('lista').addEventListener('click',async e=>{
  if(a==='copiar'){const t=[x.titulo,...x.blocos.map(k=>`\n[${k.rotulo}] ${k.texto}${k.tela?`\n(tela: ${k.tela})`:''}`),x.cta&&'\nCTA: '+x.cta,x.legenda&&'\nLegenda: '+x.legenda].filter(Boolean).join('\n');
   try{await navigator.clipboard.writeText(t);toast('Roteiro copiado ✅')}catch(_){toast('Não deu pra copiar. Segura no texto e copia.')}return}
  try{
+  if(a==='pegar'||a==='soltar'){b.disabled=true;try{await api('escolher',{id,autor:eu,valor:a==='pegar'});toast(a==='pegar'?'Registrado: tu grava esse ✅':'Liberado pros outros')}finally{b.disabled=false;await carregar()}return}
   if(a==='aprovar'||a==='desaprovar'){if(!eu)return toast('Escolhe teu nome lá em cima');await api('aprovar',{id,autor:eu,valor:a==='aprovar'});await carregar();toast(a==='aprovar'?'Roteiro aprovado ✅':'Voltou pra aprovação')}
   if(a==='st'){await api('status',{id,status:+b.dataset.n});await carregar()}
   if(a==='apagar'){if(!apagar[id]){apagar[id]=1;render();setTimeout(()=>{delete apagar[id];render()},3500);return}await api('apagar',{id});toast('Apagado');await carregar()}

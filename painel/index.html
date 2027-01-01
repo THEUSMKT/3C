@@ -18,6 +18,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;backgr
 </head>
 <body>
 <div id="porta" hidden><form id="entrar"><img src="logo.png" alt="Logo 3C"><h2>Painel da equipe</h2><input id="senha" type="password" autocomplete="current-password" placeholder="Senha da equipe" aria-label="Senha da equipe" required><button class="btn main">Entrar</button><p id="perro" role="alert"></p></form></div>
+<style>#escolha{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}#escolha>div{width:100%;max-width:340px;text-align:center;display:grid;gap:14px}#escolha img{width:96px;margin:auto}#nomes{display:grid;gap:12px}#nomes button{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:18px}.eu{display:flex;justify-content:space-between;align-items:center;gap:8px}.abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#meus .card{padding:16px 16px 16px 20px}#meus ul{padding-left:18px}#meus .fala{padding:9px 0;border-top:1px solid var(--line)}.fala.cta{color:#ffb27a;font-weight:600}</style>
 <style>#porta{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}#entrar{display:grid;gap:14px;width:100%;max-width:340px;text-align:center}#entrar img{width:96px;margin:auto}#senha{font:inherit;font-size:16px;color:var(--tx);background:#0c1328;border:1px solid var(--line);border-radius:16px;padding:14px}#perro{color:#ffb27a;font-size:13px}</style>
 <main>
 <style>
@@ -32,8 +33,10 @@ h1{font-size:22px;line-height:1.15}header p{color:var(--mut);font-size:12px}
 .stats b{display:block;font-size:24px;color:var(--tx)}
 </style>
 <header><img src="logo.png" alt="Logo 3C"><div><h1>Painel de Conteúdo</h1><p>Conectar · Criar · Converter</p></div></header>
-<p class="lbl">Quem tá usando?</p>
-<div class="row" id="quem"></div>
+<div class="eu"><span>Olá, <b id="nome"></b></span><button class="btn" id="trocar">Trocar pessoa</button></div>
+<div class="abas" id="abas"></div>
+<section id="meus"></section>
+<section id="equipe" hidden>
 <div class="stats"><div><b id="s0">–</b>aprovar</div><div><b id="s1">–</b>aprovados</div><div><b id="s2">–</b>gravados</div><div><b id="s3">–</b>postados</div></div>
 <div class="row" id="ftipo"></div>
 <div class="row" id="fstatus" style="margin-top:6px"></div>
@@ -59,7 +62,9 @@ textarea:focus,button:focus-visible{outline:2px solid var(--az);outline-offset:1
 </style>
 <p class="vazio" id="aviso">Carregando os roteiros…</p>
 <div id="lista"></div>
+</section>
 </main>
+<div id="escolha" hidden><div><img src="logo.png" alt="Logo 3C"><h2>Quem está acessando?</h2><div id="nomes"></div></div></div>
 <style>
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(588px,calc(100% - 32px));padding:17px;border-radius:99px;font-weight:800;font-size:16px;background:linear-gradient(100deg,var(--az),var(--la));box-shadow:0 10px 34px rgba(47,107,255,.45)}
 .veu{position:fixed;inset:0;background:rgba(3,6,14,.72);display:flex;align-items:flex-end;justify-content:center;z-index:5}
@@ -70,7 +75,7 @@ textarea:focus,button:focus-visible{outline:2px solid var(--az);outline-offset:1
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--la);animation:gira .8s linear infinite;flex:none}@keyframes gira{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:588px;margin:auto;background:#eef2ff;color:#0b1020;border-radius:14px;padding:12px 16px;font-size:13px;font-weight:600;z-index:9}
 </style>
-<button class="fab" id="abrir">+ Nova ideia</button>
+<button class="fab" id="abrir" hidden>+ Nova ideia</button>
 <div class="veu" id="veu" hidden><div class="folha" role="dialog" aria-modal="true" aria-labelledby="ft">
 <div class="top"><h2 id="ft">Joga tua ideia aqui</h2><button class="btn" id="fechar">Fechar</button></div>
 <p class="lbl">Formato</p><div class="row" id="tipos"></div>
@@ -86,19 +91,39 @@ const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const PESSOAS=['Matheus','Gabriel','Duda'],TIPOS={video:'🎬 Vídeo',carrossel:'🖼️ Carrossel',stories:'📱 Stories'},ST=['Para aprovar','Aprovado','Gravado','Postado'],est=x=>x.status>0?x.status+1:x.aprovado?1:0;
-let eu=ls.get('eu')||'',ft='',fs=-1,tipo='video',itens=[],ocupado=false;
+let eu='',aba='meus',gravacao={},ft='',fs=-1,tipo='video',itens=[],ocupado=false;
 const abertos=new Set(),ajustes={},apagar={};
 const visto=+(ls.get('visto')||0);ls.set('visto',Date.now());
 
 function chips(el,lista,atual,on){el.innerHTML=lista.map(([v,t])=>`<button class="chip" data-v="${esc(v)}" aria-pressed="${String(v)===String(atual)}">${esc(t)}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.v)}}
 function filtros(){
- chips($('quem'),PESSOAS.map(p=>[p,p]),eu,v=>{eu=v;ls.set('eu',v);filtros();render()});
  chips($('ftipo'),[['','Tudo'],...Object.entries(TIPOS)],ft,v=>{ft=v;filtros();render()});
  chips($('fstatus'),[[-1,'Qualquer status'],...ST.map((s,i)=>[i,s])],fs,v=>{fs=+v;filtros();render()});
  chips($('tipos'),Object.entries(TIPOS),tipo,v=>{tipo=v;filtros()});
 }
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3800)}
+
+function meus(){
+ const g=gravacao[eu];
+ $('meus').innerHTML=!g?'<p class="vazio">Nada pra gravar por enquanto.</p>':`
+ <div class="card"><span class="sec">Teu tipo de conteúdo</span><h2>${esc(g.tipo)}</h2><p class="gancho">${esc(g.sobre)}</p></div>
+ <div class="card"><span class="sec">Dicas pra gravar</span><ul>${g.dicas.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
+ ${g.videos.map((v,i)=>`<article class="card"><span class="sec">Vídeo ${i+1}</span><h2>${esc(v.titulo)}</h2><p class="gancho">${esc(v.resumo)}</p>
+ <div class="box"><span class="sec">Board na tela</span><p class="txt">${esc(v.board)}</p></div>
+ <p class="lbl" style="margin-top:12px">Roteiro (o que falar)</p>${v.falas.map((f,k)=>`<p class="fala${k===v.falas.length-1?' cta':''}">${esc(f)}</p>`).join('')}
+ <div class="acts"><button class="btn main" data-i="${i}">Copiar roteiro</button></div></article>`).join('')}`;
+}
+function telas(){
+ $('nome').textContent=eu;$('meus').hidden=aba!=='meus';$('equipe').hidden=aba!=='equipe';$('abrir').hidden=aba!=='equipe';
+ chips($('abas'),[['meus','🎥 Meus vídeos'],['equipe','📋 Painel da equipe']],aba,v=>{aba=v;telas()});
+ meus();
+}
+function escolher(){eu='';veu.hidden=true;$('escolha').hidden=false}
+chips($('nomes'),PESSOAS.map(p=>[p,p]),'',v=>{eu=v;aba='meus';$('escolha').hidden=true;telas();render();scrollTo(0,0)});
+$('trocar').onclick=()=>escolher();
+$('meus').onclick=async e=>{const b=e.target.closest('button[data-i]');if(!b)return;const v=gravacao[eu].videos[+b.dataset.i];
+ try{await navigator.clipboard.writeText([v.titulo,...v.falas].join('\n'));toast('Roteiro copiado ✅')}catch(_){toast('Não deu pra copiar. Segura no texto e copia.')}};
 
 function corpo(x){
  const id=x.id,a=x.analise||{};
@@ -145,9 +170,11 @@ function msg(e){return ({aprovar:'Aprova o roteiro primeiro.',senha:'Senha errad
 function porta(m){$('porta').hidden=false;$('perro').textContent=m||'';senha='';ls.set('senha3c','')}
 async function carregar(){
  if(!senha)return;
- try{const {itens:v}=await api('listar');ls.set('senha3c',senha);$('porta').hidden=true;
-  const sig=JSON.stringify(v);if(sig===ultimo)return;ultimo=sig;
-  itens=v.sort((a,b)=>(a.ordem||0)-(b.ordem||0)||(b.criadoEm||0)-(a.criadoEm||0));render();
+ try{const {itens:v,gravacao:g}=await api('listar');ls.set('senha3c',senha);
+  const entrou=!$('porta').hidden||!ultimo;$('porta').hidden=true;gravacao=g||{};
+  if(entrou&&!eu)escolher();
+  const sig=JSON.stringify([v,g]);if(sig===ultimo)return;ultimo=sig;
+  itens=v.sort((a,b)=>(a.ordem||0)-(b.ordem||0)||(b.criadoEm||0)-(a.criadoEm||0));render();if(eu)meus();
  }catch(e){if(e.code!=='senha'){if(!$('porta').hidden)$('perro').textContent=msg(e);else if(!itens.length)$('aviso').textContent=msg(e)}}
 }
 $('entrar').onsubmit=e=>{e.preventDefault();senha=$('senha').value.trim();$('perro').textContent='Entrando…';carregar()};
@@ -189,9 +216,9 @@ $('enviar').onclick=async()=>{
  clearInterval(iv);ocupado=false;$('enviar').disabled=false;$('load').hidden=true;
 };
 
-filtros();if(senha)carregar();else porta();
+filtros();telas();if(senha)carregar();else porta();
 setInterval(()=>{if(!document.hidden)carregar()},6000);
-addEventListener('visibilitychange',()=>{if(!document.hidden)carregar()});
+let saiu=0;addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();return}if(saiu&&Date.now()-saiu>5*60000&&$('porta').hidden)escolher();carregar()});
 </script>
 </body>
 </html>

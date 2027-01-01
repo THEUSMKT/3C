@@ -138,8 +138,8 @@ function corpo(x){
  ${a.porque?`<div class="box"><span class="sec">Por que funciona</span><p class="txt">${esc(a.porque)}</p></div>`:''}
  ${a.ajustes?.length?`<div class="box"><span class="sec">O que a IA melhorou</span><p class="txt">${a.ajustes.map(j=>'• '+esc(j)).join('\n')}</p></div>`:''}
  ${x.original?`<div class="box"><span class="sec">Ideia original</span><p class="txt">${esc(x.original)}</p></div>`:''}
- ${est(x)===0?`<button class="btn aprovar" data-a="aprovar">✅ Aprovar roteiro</button><p class="lbl">Depois de aprovado dá pra marcar como gravado e postado.</p>`:`<p class="lbl" style="margin-top:12px">${x.aprovado?'✅ Aprovado por '+esc(x.aprovado):''}</p><div class="seg">${['A gravar','Gravado','Postado'].map((s,i)=>`<button class="chip" data-a="st" data-n="${i}" aria-pressed="${(x.status||0)===i}">${s}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="desaprovar">Tirar aprovação</button></div>`}
- <div class="acts"><button class="btn main" data-a="copiar">Copiar roteiro</button><button class="btn" data-a="apagar">${apagar[id]?'Toca de novo pra apagar':'Apagar'}</button></div>
+ ${!x.aprovado?`<button class="btn aprovar" data-a="aprovar">✅ Aprovar roteiro</button><p class="lbl">Pra marcar como postado, precisa aprovar.</p>`:`<p class="lbl" style="margin-top:12px">${x.aprovado?'✅ Aprovado por '+esc(x.aprovado):''}</p><div class="seg">${['A gravar','Gravado','Postado'].map((s,i)=>`<button class="chip" data-a="st" data-n="${i}" aria-pressed="${(x.status||0)===i}">${s}</button>`).join('')}</div><div class="acts"><button class="btn" data-a="desaprovar">Tirar aprovação</button></div>`}
+ <div class="acts"><button class="btn main" data-a="copiar">Copiar roteiro</button></div>
  <p class="lbl" style="margin-top:14px">Quer mudar algo? Pede aqui.</p>
  <textarea rows="2" maxlength="600" data-a="ajuste" aria-label="Pedido de ajuste" placeholder="Ex.: deixa o começo mais provocativo">${esc(ajustes[id])}</textarea>
  <div class="acts"><button class="btn" data-a="refazer">✨ Ajustar com a IA</button></div></div>`;
@@ -156,7 +156,7 @@ function render(){
   let n=nos[x.id];if(!n){const el=document.createElement('article');el.className='card';el.dataset.id=x.id;n=nos[x.id]={el}}
   if(n.sig!==sig){n.sig=sig;const f=n.el.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA';
    const novo=x.criadoEm>visto&&visto&&x.autor!==eu&&x.autor!=='Claude';
-   n.el.innerHTML=`<button class="head" data-a="abrir" aria-expanded="${open}"><div class="tags">${novo?'<span class="tag novo">NOVO</span>':''}<span class="tag">${esc(TIPOS[x.tipo]||x.tipo)}</span>${x.quando?`<span class="tag">📅 ${esc(x.quando)}</span>`:''}<span class="tag s${est(x)}">${ST[est(x)]}</span><span class="tag">${x.autor==='Claude'?'Plano inicial':'💡 '+esc(x.autor)}</span></div><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></button><div class="pega">${x.grava?`<div class="dono"><span>🎥 ${esc(x.grava)} gravará</span>${x.grava===eu?'<button class="btn" data-a="soltar">Desistir</button>':''}</div>`:'<button class="btn" data-a="pegar">🎥 Eu vou gravar esse</button>'}</div>${open?corpo(x):''}`;
+   n.el.innerHTML=`<button class="head" data-a="abrir" aria-expanded="${open}"><div class="tags">${novo?'<span class="tag novo">NOVO</span>':''}<span class="tag">${esc(TIPOS[x.tipo]||x.tipo)}</span>${x.quando?`<span class="tag">📅 ${esc(x.quando)}</span>`:''}<span class="tag s${est(x)}">${ST[est(x)]}</span><span class="tag">${x.autor==='Claude'?'Plano inicial':'💡 '+esc(x.autor)}</span></div><h2>${esc(x.titulo)}</h2><p class="gancho">“${esc(x.gancho)}”</p></button><div class="pega">${x.status>0?`<div class="dono"><span>✅ ${x.status===2?'Postado':'Já foi gravado'}</span>${x.status===1?'<button class="btn" data-a="voltar">Desfazer</button>':''}</div>`:x.grava?`<div class="dono"><span>🎥 ${esc(x.grava)} gravará</span>${x.grava===eu?'<button class="btn" data-a="soltar">Desistir</button>':''}</div>`:'<button class="btn" data-a="pegar">🎥 Eu vou gravar esse</button>'}<div class="acts">${x.status>0?'':'<button class="btn" data-a="gravado">✅ Já foi gravado</button>'}<button class="btn" data-a="apagar">${apagar[x.id]?'Toca de novo pra excluir':'🗑️ Excluir'}</button></div></div>${open?corpo(x):''}`;
    if(f)n.el.querySelector('textarea')?.focus()}
   if(L.children[i]!==n.el)L.insertBefore(n.el,L.children[i]||null);
  });
@@ -190,9 +190,10 @@ $('lista').addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(t);toast('Roteiro copiado ✅')}catch(_){toast('Não deu pra copiar. Segura no texto e copia.')}return}
  try{
   if(a==='pegar'||a==='soltar'){b.disabled=true;try{await api('escolher',{id,autor:eu,valor:a==='pegar'});toast(a==='pegar'?'Registrado: tu grava esse ✅':'Liberado pros outros')}finally{b.disabled=false;await carregar()}return}
+  if(a==='gravado'||a==='voltar'){await api('status',{id,status:a==='gravado'?1:0});toast(a==='gravado'?'Marcado como gravado ✅':'Voltou pra gravar');await carregar();return}
   if(a==='aprovar'||a==='desaprovar'){if(!eu)return toast('Escolhe teu nome lá em cima');await api('aprovar',{id,autor:eu,valor:a==='aprovar'});await carregar();toast(a==='aprovar'?'Roteiro aprovado ✅':'Voltou pra aprovação')}
   if(a==='st'){await api('status',{id,status:+b.dataset.n});await carregar()}
-  if(a==='apagar'){if(!apagar[id]){apagar[id]=1;render();setTimeout(()=>{delete apagar[id];render()},3500);return}await api('apagar',{id});toast('Apagado');await carregar()}
+  if(a==='apagar'){if(!apagar[id]){apagar[id]=1;render();setTimeout(()=>{delete apagar[id];render()},3500);return}await api('apagar',{id});toast('Excluído');await carregar()}
   if(a==='refazer'){const p=(ajustes[id]||'').trim();if(!p)return toast('Escreve o que tu quer mudar');
    if(!eu)return toast('Escolhe teu nome lá em cima');
    b.disabled=true;b.textContent='Ajustando…';

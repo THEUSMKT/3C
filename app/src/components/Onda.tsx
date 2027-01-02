@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-const DUR = 1700 // ms do flash, do primeiro canto até sair da tela
+const DUR = 950 // ms do flash, do primeiro canto até sair da tela
 const raiz = document.documentElement
 
 const VERTICE = 'attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; v.y = 1.0 - v.y; gl_Position = vec4(p, 0.0, 1.0); }'

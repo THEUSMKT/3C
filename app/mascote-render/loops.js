@@ -18,7 +18,7 @@ const CLIPES={
   pisca:[1.6],
   K:[{t:0,...PENDE},{t:1.0,aL:[.5,-3.1,.55],aR:[.2,-3.15,-.25],hd:[-2,-8,-5]},{t:2.0,aL:[.2,-3.15,-.25],aR:[.5,-3.1,.55],hd:[10,6,4]},
      {t:3.0,aL:[.46,-2.75,.9],aR:[.3,-3.2,0],hd:[-6,0,0]},{t:3.5,...PENDE}],
-  EX:[[0,'padrao','padrao','riso'],[1.1,'animado','animado','O'],[2.3,'padrao','padrao','riso'],[3.4,'padrao','padrao','riso']]},
+  EX:[[0,'padrao','padrao','riso'],[3.4,'padrao','padrao','riso']]}, // uma carinha só: troca no meio parecia defeito
  // CONECTAR: abre os bracos, junta as pessoas em volta dele
  conectar:{D:5,cam:{at:[0,5.75,0],vh:11.7,fov:.45,pitch:2},pisca:[1.2,4.0],
   K:[{t:0,L:A('acolhe',{p:[1.65,-.35,.95]}),R:A('acolhe',{p:[1.65,-.35,.95]}),pel:[.1,-.03,0],pelR:[0,0,-4],sp:[-6,4,3],hd:[-2,-5,-7],wind:[-14,0,-5]},
@@ -96,6 +96,7 @@ CLIPES['salto-hero'].S.K.splice(3,2,{t:.80,L:PENDE.L,R:PENDE.R,sp:[-3,0,0],hd:[4
  {t:.90,pel:[0,-.3,0],aL:[.4,-3.15,-.4],aR:[.4,-3.15,-.4],sq:[1],wind:[0,22,0]});
 CLIPES['salto-hero'].pose=(q,t)=>pendura(q,sst(.55,.85,t-CLIPES['salto-hero'].S.t0));
 CLIPES['salto-queda'].pose=(q,t)=>pendura(q,1-sst(.08,.4,t-CLIPES['salto-queda'].S.t0));
+CLIPES['salto-hero'].S.EX=[[0,'padrao','padrao','reto'],[.12,'animado','animado','riso'],[.88,'padrao','padrao','riso']];
 // quadro de imagem preso a uma matriz (pagina do CRIAR)
 let EXTRA=[];function list_im(_,tex,M,x,y,z,w,h){EXTRA.push(['quad',M4.chain(M,TR([x,y,z],[w/2,h/2,1])),{col:[0,0,0],em:1,mode:20,tex}])}
 function texturas(){const az='#0a4dff',la='#ff5a00',nv='#03061c';

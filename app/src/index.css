@@ -518,5 +518,6 @@ html[data-revelado] .hero-marca { animation: acende 2.1s ease-in-out both; }
 .maos { position: absolute; left: 22%; top: -9%; width: 56%; max-width: none; }
 /* as mãos só aparecem por cima do botão enquanto ele está pendurado */
 body:has(.guia[data-voando]) .maos, body:has(.guia[data-lugar]:not([data-lugar='0'])) .maos { opacity: 0; }
-.maos { transition: opacity 0.05s linear 0.35s; }
-body:has(.guia[data-voando]) .maos { transition-delay: 0s; }
+/* só depois da entrada: no fim do flash os dedos já têm que estar lá */
+html:not([data-entrada]) .maos { transition: opacity 0.05s linear 0.35s; }
+html:not([data-entrada]) body:has(.guia[data-voando]) .maos { transition-delay: 0s; }

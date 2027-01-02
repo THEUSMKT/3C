@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { guia } from '../guia'
 import { useVisto } from '../movimento'
@@ -9,6 +9,9 @@ import Duvidas from './Duvidas'
 import Entrega from './Entrega'
 import Funil, { Fluxo } from './Funil'
 import Equipe from './Equipe'
+import Estudos from './Estudos'
+import Icone from './Icones'
+import Painel from './Painel'
 import Pouso from './Pouso'
 import Simbolo from './Simbolo'
 import Vitrine from './Vitrine'
@@ -40,6 +43,11 @@ const ETAPAS = [
 function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: number }) {
   const ref = useRef<HTMLElement>(null)
   const rede: RefObject<Desenho | null> = useRef(null)
+  const [aberto, setAberto] = useState(false)
+  useEffect(() => {
+    // recarregou com o painel aberto: a marca no histórico não vale mais
+    if (history.state?.painel) history.replaceState({ ...history.state, painel: undefined }, '')
+  }, [])
   useVisto(ref, 0.25)
   // a rede do Conectar anda no relógio do mascote enquanto ele está no passo
   useEffect(() => {
@@ -59,6 +67,12 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
             <li key={i}>{i}</li>
           ))}
         </ul>
+        {e.clipe === 'conectar' && (
+          <button type="button" className="ver-estudos" aria-haspopup="dialog" onClick={() => setAberto(true)}>
+            Ver os estudos
+            <Icone nome="seta" />
+          </button>
+        )}
       </div>
       <div className="etapa-cena">
         {e.clipe === 'converter' && <Funil />}
@@ -71,6 +85,11 @@ function Etapa({ etapa: e, indice }: { etapa: (typeof ETAPAS)[number]; indice: n
           atras={e.clipe === 'conectar' ? <Rede desenho={rede} /> : undefined}
         />
       </div>
+      {aberto && (
+        <Painel titulo="estudos-titulo" aoFechar={() => setAberto(false)}>
+          <Estudos />
+        </Painel>
+      )}
       <Proximo para={`passo-${indice + 2}`} nome={PASSOS[indice + 1]} />
     </section>
   )

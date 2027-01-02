@@ -1,30 +1,21 @@
-import { useEffect, useState } from 'react'
 import Abertura from './Abertura'
 import type { Cartao } from './Abertura'
 import Botao from './Botao'
 import { Rolar } from './Caminho'
-import Estudos from './Estudos'
 import Icone from './Icones'
-import Instagram from './Instagram'
-import Painel from './Painel'
 import Pulsos from './Pulsos'
 
 const Acoes = ({ className }: { className: string }) => (
   <div className={`acoes ${className}`}>
-    <Rolar para="passo-1" className="botao botao-desce">
+    <Botao curto />
+    <Rolar para="passo-1" className="botao botao-vazado botao-desce">
       Saiba mais
       <Icone nome="seta" className="rotate-90" />
     </Rolar>
-    <Botao curto className="botao-vazado" />
   </div>
 )
 
 export default function Hero({ cartao }: { cartao: Cartao }) {
-  const [aberto, setAberto] = useState(false)
-  useEffect(() => {
-    // recarregou com o painel aberto: a marca no histórico não vale mais
-    if (history.state?.painel) history.replaceState({ ...history.state, painel: undefined }, '')
-  }, [])
   return (
     <section className="hero">
       <div className="malha" aria-hidden>
@@ -32,7 +23,6 @@ export default function Hero({ cartao }: { cartao: Cartao }) {
       </div>
       <header className="topo">
         <img src="./marca/simbolo.webp" alt="3C" width={256} height={248} />
-        <Instagram />
       </header>
       <div className="hero-texto">
         <h1 className="manchete">
@@ -48,18 +38,13 @@ export default function Hero({ cartao }: { cartao: Cartao }) {
             <span>para a sua empresa</span>
           </span>
         </h1>
-        <p className="linha">Sites, redes sociais e marketing<span className="publico"> para pequenas e médias empresas</span>.</p>
+        <p className="linha">Site e redes sociais<span className="publico"> para trazer contatos no seu WhatsApp</span>.</p>
         <Acoes className="so-desk" />
       </div>
       <div className="hero-palco">
-        <Abertura cartao={cartao} aoAbrir={() => setAberto(true)} />
+        <Abertura cartao={cartao} />
       </div>
       <Acoes className="hero-base so-cel" />
-      {aberto && (
-        <Painel titulo="estudos-titulo" aoFechar={() => setAberto(false)}>
-          <Estudos />
-        </Painel>
-      )}
     </section>
   )
 }

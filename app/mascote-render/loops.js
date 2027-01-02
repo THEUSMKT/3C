@@ -3,6 +3,8 @@ const A=(n,o)=>arm(n,o),sorri={},R0=()=>({x:0,y:0,z:0,yaw:0});
 // entrada do HERO: de onde espia, e quando comeca e termina a caminhada
 const PX=-4.25,T0=2.10,T1=2.80,PT={p:[1.24,1.02,.95],f:[.66,.74,.14],n:[-.5,.4,.75]};
 const PONTA={L:A('aponta',PT),R:A('cintura'),pel:[-.08,0,0],pelR:[0,0,3],sp:[-5,8,-4],hd:[-7,16,-6],wind:[-8,0,-3],st:[.66,.08],sq:[1]};
+// pose de repouso da abertura: maos na cintura, de frente, confiante
+const FIRME={L:A('cintura'),R:A('cintura'),pel:[-.03,0,0],pelR:[0,0,2],sp:[-5,3,-2],hd:[-3,5,-5],wind:[-9,0,-3],st:[.66,.08],sq:[1]};
 const posX=t=>rootAt(t).x;
 const CLIPES={
  // HERO: entrada (de n0 a E = 2,5 s, toca uma vez) e laco (E em diante, periodo D). A camera anda junto com ele: a pagina desloca o desenho por posX(t).
@@ -18,12 +20,10 @@ const CLIPES={
       {t:2.70,L:A('cintura'),R:A('cintura'),sp:[0,0,0],hd:[0,8,0],pel:[0,-.05,0]},
       {t:2.80,...PONTA}],
   EXI:[[0,'feliz','feliz','riso'],[2.1,'padrao','padrao','riso'],[2.85,'padrao','padrao','riso',{look:[.5,.35]}],[3.3,'feliz','feliz','riso']],
-  K:[{t:0,...PONTA},{t:.9,hd:[2,-6,5],sp:[-1,2,-2]},{t:1.7,L:A('aponta',{...PT,p:[1.10,.42,1.25]})},{t:1.95,L:A('aponta',PT)},
-     {t:2.9,L:A('cintura'),R:A('cintura'),pel:[.10,-.02,0],pelR:[0,0,-4],sp:[-2,-4,4],hd:[2,-6,6]},
-     {t:4.5,L:A('apresenta',{p:[1.35,.10,1.05],f:[.62,.72,.30]}),pel:[-.10,0,0],pelR:[0,0,4],sp:[-2,8,-3],hd:[-2,14,-6]},
-     {t:6.2,...PONTA}],
-  EX:[[0,'feliz','feliz','riso'],[1.6,'padrao','feliz','riso',{look:[.3,.2]}],[2.9,'padrao','padrao','sorriso'],[4.5,'padrao','padrao','riso',{look:[.5,.2]}],[6.4,'feliz','feliz','riso']],
-  pose(q,t){const w=sst(1.5,1.62,t)*sst(2.10,1.98,t),o=Math.sin((t-1.5)*6.283*3.3);q.L.p[0]+=.20*o*w;q.L.f=V.norm([q.L.f[0]+.48*Math.sin((t-1.5)*6.283*3.3-.5)*w,q.L.f[1],q.L.f[2]])}},
+  K:[{t:0,...FIRME},{t:1.4,...FIRME},
+     {t:2.2,R:A('aponta',{f:[.2,.12,1]}),sp:[3,6,2],hd:[3,-5,7],pel:[.08,-.05,.08]},{t:3.3,R:A('aponta',{f:[.2,.12,1]})},
+     {t:4.1,...FIRME},{t:4.9,L:A('joia'),hd:[2,3,7],sp:[0,-5,3]},{t:5.9,L:A('joia')},{t:6.8,...FIRME}],
+  EX:[[0,'padrao','padrao','riso'],[2.2,'feliz','feliz','riso'],[3.4,'padrao','padrao','sorriso'],[4.9,'padrao','feliz','riso'],[6.6,'feliz','feliz','riso']]},
  // CONECTAR: abre os bracos, junta as pessoas em volta dele
  conectar:{D:5,cam:{at:[0,5.75,0],vh:11.7,fov:.45,pitch:2},pisca:[1.2,4.0],
   K:[{t:0,L:A('acolhe',{p:[1.65,-.35,.95]}),R:A('acolhe',{p:[1.65,-.35,.95]}),pel:[.1,-.03,0],pelR:[0,0,-4],sp:[-6,4,3],hd:[-2,-5,-7],wind:[-14,0,-5]},
@@ -113,5 +113,5 @@ CLIPES.soco={...CLIPES.hero,E:undefined,n0:Math.round(6.3*FPS),pose:undefined,pa
     {t:.34,R:A('soco',{p:[1.35,-.2,-.35]}),L:A('forca',{p:[.6,-.1,1.4]}),pel:[0,-.55,-.2],pelR:[8,-24,0],sp:[4,-34,6],hd:[4,26,-4],sq:[.90],wind:[-10,8,-6]},
     {t:.60,R:A('soco',{p:[.72,-.22,2.4]}),L:A('forca',{p:[1.0,-.9,.2]}),pel:[.05,-.25,.35],pelR:[-3,4,0],sp:[9,7,-3],hd:[-2,-6,4],sq:[1.08],hsz:[2.25,1],wind:[-6,-28,8]},
     {t:1.02,R:A('forca',{p:[.75,-.2,1.3]}),L:A('cintura'),pel:[-.04,0,0],pelR:[0,0,2],sp:[-4,4,-2],hd:[0,8,-4],sq:[1],hsz:[1,1],st:[.66,.08],wind:[-10,0,-4]},
-    {t:1.20,...PONTA}],
+    {t:1.20,...FIRME}],
  EX:[[0,'padrao','padrao','reto'],[.5,'animado','animado','riso'],[1.15,'feliz','feliz','riso']]}};

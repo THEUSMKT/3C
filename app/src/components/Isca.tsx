@@ -32,7 +32,7 @@ export default function Isca() {
     const passo = (agora: number) => {
       const caixa = document.querySelector('.abertura')?.getBoundingClientRect()
       if (!caixa || scrollY > 40 || guia.ler() === 'parado' || agora - inicio > 5000) return setViva(false)
-      const x1 = caixa.left + caixa.width * ALVO.x
+      const x1 = caixa.left + caixa.width * ALVO.x + 24
       const y1 = caixa.top + caixa.height * ALVO.y
       // o relógio é o do vídeo; entre um quadro e outro, o da página
       const v = guia.entrada
@@ -40,12 +40,12 @@ export default function Isca() {
       antes = agora
       const s = Math.min(1, t / IMPACTO) ** 1.25
       const w = innerWidth
-      const x = pegou ? x1 : bezier(w + 70, w * 0.1, -w * 0.12, x1, s)
-      const y = pegou ? y1 : bezier(y1 * 0.75, -y1 * 0.05, y1 * 1.25, y1, s)
+      const x = pegou ? x1 : bezier(w + 50, x1 + (w - x1) * 0.7, x1 + (w - x1) * 0.35, x1, s)
+      const y = pegou ? y1 : bezier(y1 + 46, y1 - 34, y1 + 12, y1, s)
       el.style.transform = `translate(${x}px, ${y}px)`
       el.style.opacity = t > 0 ? '1' : '0'
       if (!pegou) {
-        el.querySelector('img')!.style.transform = `rotate(${s * 720}deg) scale(${1.25 - 0.4 * s})`
+        el.querySelector('img')!.style.transform = `rotate(${-s * 540}deg) scale(${1.1 - 0.2 * s})`
         const ang = Math.atan2(ponto.y - y, ponto.x - x)
         rastro.style.transform = `rotate(${ang}rad) scaleX(${Math.min(1.3, Math.hypot(x - ponto.x, y - ponto.y) / 18)})`
         ponto = { x, y }

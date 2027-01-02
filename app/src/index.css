@@ -3,7 +3,7 @@
 /* Layout lado a lado: tela larga e deitada. Celular e tablet em pé usam o layout empilhado. */
 @custom-variant desk (@media (min-width: 768px) and (min-height: 500px) and (min-aspect-ratio: 1/1));
 
-@font-face { font-family: 'Unbounded'; font-weight: 800; src: url('@fontsource/unbounded/files/unbounded-latin-800-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Archivo'; font-weight: 900; src: url('@fontsource/archivo/files/archivo-latin-900-normal.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Sora'; font-weight: 100 800; src: url('@fontsource-variable/sora/files/sora-latin-wght-normal.woff2') format('woff2'); font-display: swap; }
 
 /* Azul-noite em tudo. Laranja só na ação e no sinal; azul elétrico só na luz e nas linhas. */
@@ -59,7 +59,7 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 
 
 /* ---------- Abertura ---------- */
-.hero { position: relative; display: flex; flex-direction: column; height: calc(var(--sv) * 100 - var(--barra)); min-height: 500px; overflow: hidden; }
+.hero { position: relative; display: flex; flex-direction: column; height: calc(var(--sv) * 100); min-height: 500px; overflow: hidden; }
 .topo { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 14px var(--lado) 0; font-size: 0.95rem; font-weight: 500; }
 .topo img { width: 42px; height: auto; }
 .instagram { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--fio); border-radius: 12px; color: #fff; transition: border-color 0.2s; }
@@ -69,7 +69,7 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .hero-texto .linha { margin-top: 0.7em; }
 /* palco do mascote: o que sobra entre o subtítulo e o botão. O centro dele fica a 3,4 unidades da borda esquerda, de onde ele surge */
 .hero-palco { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; margin-top: 12px; }
-.abertura { position: absolute; left: 0; bottom: 0; height: min(88%, calc((100vw - var(--lado) - 164px) * 1.66)); /* sempre sobram 154 px para o cartão */ aspect-ratio: 1; transform: translateX(-17.9%); container-type: inline-size; }
+.abertura { position: absolute; left: 50%; bottom: 0; height: min(96%, 112vw); aspect-ratio: 1; transform: translateX(-50%); container-type: inline-size; }
 .abertura > * { --u: 3.4px; }
 @supports (width: 1cqw) { .abertura > * { --u: 1cqw; } }
 .abertura .chao { position: absolute; left: 20%; right: 20%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, #3f7dff 35%, #fc5f00 65%, transparent); opacity: 0; transition: opacity 0.6s; }
@@ -94,7 +94,7 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 @media (hover: hover) { .cartao:hover { border-color: #fff; } }
 
 @variant desk {
-  .hero { height: calc(100vh - var(--barra)); min-height: 500px; }
+  .hero { height: 100vh; min-height: 500px; }
   .topo { padding-top: 3.4vh; }
   .topo img { width: clamp(44px, 3.8vw, 72px); }
   .hero-texto { width: 50vw; margin-block: auto; padding: 0 0 7vh var(--lado); pointer-events: none; }
@@ -422,7 +422,7 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 }
 /* o símbolo que voa até a mão do mascote */
 .isca { position: fixed; left: 0; top: 0; z-index: 100; width: 0; height: 0; pointer-events: none; will-change: transform; opacity: 0; }
-.isca img { position: absolute; left: -44px; top: -44px; width: 88px; max-width: none; filter: drop-shadow(0 0 12px #ff7a14) drop-shadow(0 0 26px #0a4dff); }
+.isca img { position: absolute; left: -28px; top: -28px; width: 56px; max-width: none; filter: drop-shadow(0 0 12px #ff7a14) drop-shadow(0 0 26px #0a4dff); }
 .isca-rastro { position: absolute; left: 0; top: -14px; width: 190px; height: 28px; border-radius: 99px; background: linear-gradient(90deg, rgb(255 138 31 / 0.9), rgb(10 77 255 / 0.35) 55%, transparent); filter: blur(7px); transform-origin: 0 50%; }
 .isca[data-pegou] .isca-rastro { display: none; }
 .isca[data-pegou] img { animation: isca-soco 0.5s cubic-bezier(0.15, 0.7, 0.35, 1) forwards; }
@@ -434,10 +434,10 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .isca[data-pegou] .isca-onda { animation: isca-onda 0.55s ease-out forwards; }
 .isca[data-pegou] .isca-onda + .isca-onda { animation-delay: 0.1s; animation-duration: 0.65s; }
 .isca[data-pegou] .isca-faisca { animation: isca-faisca 0.5s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
-@keyframes isca-soco { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(5.5) rotate(40deg); opacity: 0; } }
-@keyframes isca-clarao { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(2); } }
-@keyframes isca-onda { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(4); } }
-@keyframes isca-faisca { from { opacity: 1; transform: translateY(-20px); } to { opacity: 0; transform: translateY(-140px) scaleY(0.3); } }
+@keyframes isca-soco { 0% { transform: scale(0.75); opacity: 1; } 100% { transform: translate(190px, -70px) rotate(420deg) scale(0.6); opacity: 0; } }
+@keyframes isca-clarao { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.1); } }
+@keyframes isca-onda { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(2.4); } }
+@keyframes isca-faisca { from { opacity: 1; transform: translateY(-20px); } to { opacity: 0; transform: translateY(-90px) scaleY(0.3); } }
 /* manchete do topo: cada linha sobe de trás de um corte e um feixe de luz passa por ela */
 .manchete { font-family: 'Unbounded', 'Sora', system-ui, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.045em; }
 .manchete .m1 { display: block; font-size: clamp(2.5rem, 12.6vw, 4.6rem); line-height: 1; }
@@ -493,3 +493,11 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .funil-arco.a2 { stroke: #fc5f00; fill: rgb(252 95 0 / 0.16); }
 @media (prefers-reduced-motion: reduce) { .funil circle { display: none; } }
 @media (max-height: 620px) and (max-width: 767px) { .fluxo { margin-top: 10px; } .fluxo li { padding-block: 5px; } .fluxo + .itens { display: none; } .fluxo ~ * { margin-top: 0; } #passo-3 { padding-top: 18px; } #passo-3 .etapa-cena { min-height: 200px; margin-top: 8px; } }
+
+.ver-estudos { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 44px; padding: 0 16px; border: 1px solid rgb(126 170 255 / 0.55); border-radius: 10px; color: #ff9a55; font-weight: 600; font-size: 0.92rem; cursor: pointer; pointer-events: auto; }
+
+/* abertura: "Mais clientes" só no contorno laranja (Archivo não deixa linhas cruzadas dentro das letras) */
+.manchete { font-family: 'Archivo', 'Sora', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.02em; }
+.manchete .m1 > span { padding: 0.04em 0.06em; }
+.manchete .m1 i { color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #ff7a14; background: none; animation-name: linha-sobe; animation-iteration-count: 1; }
+.acoes .botao-vazado.botao-desce { animation: none; }

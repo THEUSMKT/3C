@@ -409,13 +409,6 @@ export default function Guia() {
       }
       if (laco.dataset.clipe !== n) return void por(laco, n)
       if (laco.dataset.pronto !== '1' || laco.readyState < 2) return
-      // durante o flash de entrada o laço espera no primeiro quadro, que é a mesma imagem parada: assim nada salta
-      const raiz = document.documentElement
-      if (raiz.hasAttribute('data-entrada') && !raiz.hasAttribute('data-revelado')) {
-        if (!laco.paused) laco.pause()
-        if (laco.currentTime > 0.01) laco.currentTime = 0
-        return
-      }
       // só troca a imagem pelo vídeo quando ele começou a andar
       if (guia.ler() !== 'vivo' && laco.currentTime === 0 && !laco.paused) return
       // ficou meio segundo sem andar: passa a mover na mão

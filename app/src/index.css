@@ -486,12 +486,7 @@ h3 { font-size: clamp(2.4rem, 12vw, 4.8rem); }
 .hero-acoes .botao-hero::after, .pendura::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%); transform: translateX(-110%); animation: brilho-botao 6s ease-in-out 1.1s infinite; pointer-events: none; }
 .pendura::after { animation-delay: 2.4s; }
 /* entrada: 1) a onda de luz (Onda.tsx) revela a tela; 2) o mascote vem do fundo da logo */
-.onda-flash { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; opacity: 0; }
-html[data-entrada]:not([data-revelado]) .hero :is(.topo, .hero-texto, .hero-marca, .pendura, .maos) { opacity: 0; animation: reserva 0.2s 5s forwards; }
-html[data-entrada]:not([data-revelado]) :is(.hero-boneco img, .guia canvas, .guia-sombra) { visibility: hidden; }
-html[data-revelado] .hero-marca { animation: acende 2.1s ease-in-out both; }
-@keyframes acende { 0%, 100% { opacity: 0.24; } 40% { opacity: 0.55; } }
-@keyframes reserva { to { opacity: 1; } }
+.onda-flash { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; opacity: 0; }
 @keyframes brilho-letras { 0% { background-position: 100% 0, 0 0; } 22%, 100% { background-position: 0% 0, 0 0; } }
 @keyframes brilho-botao { 0% { transform: translateX(-110%); } 18%, 100% { transform: translateX(110%); } }
 @media (min-aspect-ratio: 1/1) and (min-width: 768px) {
@@ -518,6 +513,22 @@ html[data-revelado] .hero-marca { animation: acende 2.1s ease-in-out both; }
 .maos { position: absolute; left: 22%; top: -9%; width: 56%; max-width: none; }
 /* as mãos só aparecem por cima do botão enquanto ele está pendurado */
 body:has(.guia[data-voando]) .maos, body:has(.guia[data-lugar]:not([data-lugar='0'])) .maos { opacity: 0; }
-/* só depois da entrada: no fim do flash os dedos já têm que estar lá */
-html:not([data-entrada]) .maos { transition: opacity 0.05s linear 0.35s; }
-html:not([data-entrada]) body:has(.guia[data-voando]) .maos { transition-delay: 0s; }
+.maos { transition: opacity 0.05s linear 0.35s; }
+body:has(.guia[data-voando]) .maos { transition-delay: 0s; }
+
+/* canto do mascote: a frase e a descrição vêm primeiro; ele fica menor, embaixo à direita, segurando a plaquinha */
+.hero .hero-texto { padding-top: clamp(18px, 4.5vh, 44px); padding-bottom: 0; }
+.hero .manchete { font-size: clamp(2.3rem, min(12vw, 7vh), 3.9rem); }
+.hero .hero-texto .linha { font-size: 1rem; color: #b4b9cc; }
+.hero-cena { justify-content: flex-end; padding-right: 2vw; }
+.hero-boneco { width: min(84cqh, 68vw); margin-right: -7vw; }
+.hero-marca { left: 66%; top: 56%; width: min(100vw, 130cqh); }
+@media (min-width: 768px) {
+  .hero-teatro { inset: 0 0 0 56vw; }
+  .hero-cena { padding: 0 3vw 3vh 0; }
+  .hero-boneco { align-self: flex-end; margin-right: 0; width: min(68cqh, 90cqw); }
+  .hero-marca { width: min(44vw, 100cqh); left: 60%; top: 62%; }
+  .hero .manchete { font-size: clamp(2.8rem, min(5.4vw, 10vh), 6.4rem); }
+}
+@media (max-height: 620px) and (max-width: 767px) { .hero .manchete { font-size: 2rem; } .hero .hero-texto { padding-top: 10px; } .hero .hero-texto .linha { display: block; font-size: 0.88rem; line-height: 1.45; } }
+.hero .pendura { height: 14.6%; padding-bottom: 1%; font-size: clamp(0.88rem, 4.2cqh, 1.6rem); }

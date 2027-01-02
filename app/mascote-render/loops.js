@@ -5,25 +5,20 @@ const PX=-4.25,T0=2.10,T1=2.80,PT={p:[1.24,1.02,.95],f:[.66,.74,.14],n:[-.5,.4,.
 const PONTA={L:A('aponta',PT),R:A('cintura'),pel:[-.08,0,0],pelR:[0,0,3],sp:[-5,8,-4],hd:[-7,16,-6],wind:[-8,0,-3],st:[.66,.08],sq:[1]};
 // pose de repouso da abertura: maos na cintura, de frente, confiante
 const FIRME={L:A('cintura'),R:A('cintura'),pel:[-.03,0,0],pelR:[0,0,2],sp:[-5,3,-2],hd:[-3,5,-5],wind:[-9,0,-3],st:[.66,.08],sq:[1]};
+// pendurado atras da placa: bracos retos para cima (esticados, q.ext), so os dedos dobram por cima da borda; q.nk afunda a cabeca
+const MAOS={p:[.74,2.32,.5],f:[0,.5,.86],n:[0,-.86,.5],s:'garra',c:[60,64,68,72,30,6]};
+const pendura=(q,k)=>{q.ext=1+.38*k;q.nk=.42*k};
+const PENDE={L:A('soco',MAOS),R:A('soco',MAOS),pel:[0,0,0],pelR:[0,0,0],sp:[-3,0,0],hd:[4,0,0],wind:[0,6,0],st:[.66,.08],sq:[1],aL:[.34,-3.15,.2],aR:[.34,-3.15,.2]};
 const posX=t=>rootAt(t).x;
 const CLIPES={
- // HERO: entrada (de n0 a E = 2,5 s, toca uma vez) e laco (E em diante, periodo D). A camera anda junto com ele: a pagina desloca o desenho por posX(t).
- hero:{n0:39,E:3.8,D:8,cam:{at:[0,4.85,0],vh:10.6,fov:.45,pitch:1},
-  root(t){const e=t<1.8?mix(-7.4,PX,1-Math.pow(1-clamp((t-1.3)/.42),3)):PX,u=clamp((t-T0)/(T1-T0)),x=e*(1-sst(0,1,u)*.5-u*.5),v=t>T0&&t<T1?-PX*(3*u*(1-u)+.5)/(T1-T0):0;
-   const w=sst(T0-.22,T0+.12,t)*sst(T1+.18,T1-.14,t),S=.95,pk=1-sst(T0-.12,T0+.25,t);
-   return{x,yaw:78*w+14*pk,run:w,cad:Math.max(.9,v*.42/(1.75*S)),stride:S,lift:.66,tz:-20*pk*sst(1.3,1.65,t)}},
-  passo:(a,t)=>a=='R'?.42*Math.exp(-(((t-T1-.03)/.075)**2)):0, // o pe direito sai do chao ao virar de frente: nada desliza
-  piscaI:[2.12,2.95],pisca:[1.1,3.4,6.5],
-  KI:[{t:0,L:A('aceno',{p:[1.0,.55,1.15]}),R:A('baixo'),pel:[0,0,0],pelR:[0,0,0],sp:[0,0,0],hd:[0,6,-8],wind:[0,0,0],st:[.66,.08],sq:[1]},
-      {t:1.5,L:A('aceno',{p:[1.05,.95,1.05]}),hd:[2,4,-14]},{t:1.85,hd:[0,0,6]},
-      {t:2.10,L:A('corre2'),R:A('corre'),sp:[4,-22,0],hd:[0,-44,-4]},
-      {t:2.70,L:A('cintura'),R:A('cintura'),sp:[0,0,0],hd:[0,8,0],pel:[0,-.05,0]},
-      {t:2.80,...PONTA}],
-  EXI:[[0,'feliz','feliz','riso'],[2.1,'padrao','padrao','riso'],[2.85,'padrao','padrao','riso',{look:[.5,.35]}],[3.3,'feliz','feliz','riso']],
-  K:[{t:0,...FIRME},{t:1.4,...FIRME},
-     {t:2.2,R:A('aponta',{f:[.2,.12,1]}),sp:[3,6,2],hd:[3,-5,7],pel:[.08,-.05,.08]},{t:3.3,R:A('aponta',{f:[.2,.12,1]})},
-     {t:4.1,...FIRME},{t:4.9,L:A('joia'),hd:[2,3,7],sp:[0,-5,3]},{t:5.9,L:A('joia')},{t:6.8,...FIRME}],
-  EX:[[0,'padrao','padrao','riso'],[2.2,'feliz','feliz','riso'],[3.4,'padrao','padrao','sorriso'],[4.9,'padrao','feliz','riso'],[6.6,'feliz','feliz','riso']]},
+ // HERO: pendurado no botao "Clique aqui" pelas duas maos, balancando as pernas (laco de periodo D).
+ hero:{D:4,cam:{at:[0,4.85,0],vh:10.6,fov:.45,pitch:1},
+  root(){return{air:1}},
+  pose(q){pendura(q,1)},
+  pisca:[1.6],
+  K:[{t:0,...PENDE},{t:1.0,aL:[.5,-3.1,.55],aR:[.2,-3.15,-.25],hd:[-2,-8,-5]},{t:2.0,aL:[.2,-3.15,-.25],aR:[.5,-3.1,.55],hd:[10,6,4]},
+     {t:3.0,aL:[.46,-2.75,.9],aR:[.3,-3.2,0],hd:[-6,0,0]},{t:3.5,...PENDE}],
+  EX:[[0,'padrao','padrao','riso'],[1.1,'animado','animado','O'],[2.3,'padrao','padrao','riso'],[3.4,'padrao','padrao','riso']]},
  // CONECTAR: abre os bracos, junta as pessoas em volta dele
  conectar:{D:5,cam:{at:[0,5.75,0],vh:11.7,fov:.45,pitch:2},pisca:[1.2,4.0],
   K:[{t:0,L:A('acolhe',{p:[1.65,-.35,.95]}),R:A('acolhe',{p:[1.65,-.35,.95]}),pel:[.1,-.03,0],pelR:[0,0,-4],sp:[-6,4,3],hd:[-2,-5,-7],wind:[-14,0,-5]},
@@ -74,7 +69,7 @@ const CLIPES={
 const BRACOS={cima:{L:A('soco'),R:A('soco')},abre:{L:A('acolhe',{p:[1.75,.55,.5]}),R:A('acolhe',{p:[1.75,.55,.5]})},voo:{L:A('voo'),R:A('corre')}};
 const encolhe={aL:[.42,-1.75,.85],aR:[.42,-1.85,.75],aLr:[8,20,0],aRr:[8,20,0]},solta={aL:[.45,-2.75,.35],aR:[.35,-2.2,-.75],aLr:[8,30,0],aRr:[8,55,0]};
 const gira=(u,g)=>g*sst(.20,.80,u);
-const SALTOS={hero:{fim:11.8,ar:[BRACOS.cima,solta],root:()=>({})},
+const SALTOS={hero:{fim:8,ar:[BRACOS.cima,solta],root:u=>({air:sst(.12,.24,u)})},
  conectar:{ar:[BRACOS.cima,encolhe],root:u=>({tx:gira(u,360)})},
  criar:{ar:[BRACOS.abre,solta],root:u=>({yaw:gira(u,360)})},
  converter:{ar:[BRACOS.voo,solta],root:u=>({tx:34*sst(.16,.34,u)*sst(.86,.66,u),tz:-14*sst(.16,.34,u)*sst(.86,.66,u)})},
@@ -89,6 +84,18 @@ for(const d in SALTOS){const q=SALTOS[d],b=CLIPES[d],fim=q.fim??b.D+INICIO[d]/FP
      {t:.80,L:A('acolhe',{p:[1.6,-.2,.7]}),R:A('acolhe',{p:[1.6,-.2,.7]}),sp:[8,0,0],hd:[4,0,0],pel:[0,.02,0]},
      {t:.90,pel:[0,-1.0,.05],pelR:[12,0,0],sp:[20,0,0],hd:[-10,0,0],sq:[.84],wind:[0,26,0]}],
   EX:[[0,'padrao','padrao','reto'],[.12,'animado','animado','riso'],[.88,'padrao','padrao','sorriso']]}}}
+// QUEDA (hero -> conectar): solta o botao, cai de bracos abertos e pousa no primeiro passo
+{const b=CLIPES.conectar,t0=b.D+INICIO.conectar/FPS-1.5,ac={L:A('acolhe',{p:[1.6,.55,.6]}),R:A('acolhe',{p:[1.6,.55,.6]})};
+ CLIPES['salto-queda']={...b,J:undefined,pose:undefined,passo:undefined,n0:Math.round(t0*FPS),S:{t0,vira:1.04,root:u=>({air:sst(.93,.80,u),tz:7*Math.sin(u*11)*sst(.16,.3,u)*sst(.9,.7,u)}),
+  K:[{t:0,...PENDE,hsz:[1,1],tilt:[0,0,0]},{t:.12,L:A('aceno'),R:A('aceno'),hd:[-14,0,0],aL:[.5,-2.3,1.1],aR:[.4,-2.8,-.5],wind:[0,-18,0]},
+     {t:.45,...ac,hd:[14,0,6],aL:[.6,-2.8,-.5],aR:[.5,-2.2,1.0],wind:[0,-34,0]},{t:.78,...ac,sp:[8,0,0],hd:[4,0,0],aL:[.45,-2.6,.6],aR:[.45,-2.6,.6]},
+     {t:.90,pel:[0,-1.0,.05],pelR:[12,0,0],sp:[20,0,0],hd:[-10,0,0],sq:[.84],wind:[0,26,0]}],
+  EX:[[0,'padrao','padrao','O'],[.1,'animado','animado','uau'],[.86,'padrao','padrao','sorriso'],[1.1,'feliz','feliz','riso']]}}}
+// no hero ele nao pousa no chao: volta a agarrar o botao
+CLIPES['salto-hero'].S.K.splice(3,2,{t:.80,L:PENDE.L,R:PENDE.R,sp:[-3,0,0],hd:[4,0,0],pel:[0,0,0],pelR:[0,0,0],aL:[.4,-2.9,.7],aR:[.4,-2.9,.6]},
+ {t:.90,pel:[0,-.3,0],aL:[.4,-3.15,-.4],aR:[.4,-3.15,-.4],sq:[1],wind:[0,22,0]});
+CLIPES['salto-hero'].pose=(q,t)=>pendura(q,sst(.55,.85,t-CLIPES['salto-hero'].S.t0));
+CLIPES['salto-queda'].pose=(q,t)=>pendura(q,1-sst(.08,.4,t-CLIPES['salto-queda'].S.t0));
 // quadro de imagem preso a uma matriz (pagina do CRIAR)
 let EXTRA=[];function list_im(_,tex,M,x,y,z,w,h){EXTRA.push(['quad',M4.chain(M,TR([x,y,z],[w/2,h/2,1])),{col:[0,0,0],em:1,mode:20,tex}])}
 function texturas(){const az='#0a4dff',la='#ff5a00',nv='#03061c';
@@ -101,17 +108,11 @@ function texturas(){const az='#0a4dff',la='#ff5a00',nv='#03061c';
  const bal=(n,c,s,f)=>TC(n,600,250,(x)=>{rr(x,6,6,588,196,60,c);x.beginPath();if(f){x.moveTo(110,190);x.lineTo(90,246);x.lineTo(190,196)}else{x.moveTo(490,190);x.lineTo(510,246);x.lineTo(410,196)}x.fillStyle=c;x.fill();tx(x,s,300,106,'800 '+(s.length>11?58:68)+'px Inter',c=='#ffffff'?nv:'#fff')});
  bal('b1','#ffffff','Quanto custa?',0);bal('b2',az,'Tem horário?',1);bal('b3',nv,'Quero!',0)}
 let CAMF;
+// so os quatro dedos de cada mao (12 pecas depois da palma), sem o polegar: vao por cima da placa
+const soDedos=l=>l.flatMap((p,i)=>p[0]=='backp'?l.slice(i+1,i+13):[]);
 let CROP=[0,0,1,1];
 // S = lado da caixa quadrada da camera, em pixels; recorte = [x0,y0,x1,y1] em fracoes dessa caixa
 async function abreClipe(n,S,ss,recorte){CROP=recorte||CROP;const W=Math.round((CROP[2]-CROP[0])*S),Hh=Math.round((CROP[3]-CROP[1])*S);await boot(W,Hh,ss);if(window.INITERR)return window.INITERR;const c=CLIPES[n];TL={fim:1e9,linhas:[]};CENA={CAM:[{t:0,cut:1,...c.cam}],root:R0,props(){},...c};malhas();texturas();initSim();if(CENA.E||CENA.S)advance(CENA.n0);else advance(Math.round(CENA.D*FPS)-1);NF=Math.round(CENA.D*FPS);return null}
-function quadro(k,tipo){const n=CENA.E||CENA.S?k+CENA.n0:k+NF;advance(n);const t=n/FPS,c=CENA.cam,d=c.vh/2/Math.tan(c.fov/2),Pi=(c.pitch||0)*D2R;const at=[c.at[0]+SM.r.x,c.at[1],c.at[2]],eye=[at[0],at[1]+Math.sin(Pi)*d,Math.cos(Pi)*d];const rg=SM.rg,[v,ix]=clothMesh();GLR.cloth(v,ix);EXTRA=[];const list=[...rg.list];CENA.props(t,(...a)=>list.push(pr(...a)),(...a)=>list.push(im(...a)),rg);list.push(...EXTRA);
- GLR.render({list,face:SM.face,time:t,ringA:0,pulse:0,env:{bloom:CENA.bl??.12,hl:.3},blobs:[[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]]},{fov:c.fov,eye,at,roll:0,crop:CROP,lw:CENA.lw||1.4},{back:fxB,front:fxF});return CV.toDataURL('image/png')}
+function quadro(k,tipo){const n=CENA.E||CENA.S?k+CENA.n0:k+NF;advance(n);const t=n/FPS,c=CENA.cam,d=c.vh/2/Math.tan(c.fov/2),Pi=(c.pitch||0)*D2R;const at=[c.at[0]+SM.r.x,c.at[1],c.at[2]],eye=[at[0],at[1]+Math.sin(Pi)*d,Math.cos(Pi)*d];const rg=SM.rg,[v,ix]=clothMesh();GLR.cloth(v,ix);EXTRA=[];const list=CENA.so?soDedos(rg.list):[...rg.list];CENA.props(t,(...a)=>list.push(pr(...a)),(...a)=>list.push(im(...a)),rg);list.push(...EXTRA);
+ GLR.render({list,face:SM.face,time:t,ringA:0,pulse:0,env:{bloom:CENA.bl??.12,hl:.3},blobs:[[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]],noCloth:CENA.so?1:0},{fov:c.fov,eye,at,roll:0,crop:CROP,lw:CENA.lw||1.4},{back:fxB,front:fxF});return CV.toDataURL('image/png')}
 
-// SOCO (entrada nova, 1,7 s): ja em guarda no lugar, arma o braco, soca a logo que chega em 0,72 s e assenta no inicio do laco.
-CLIPES.soco={...CLIPES.hero,E:undefined,n0:Math.round(6.3*FPS),pose:undefined,passo:undefined,piscaI:undefined,S:{t0:6.3,vira:1.75,root:()=>({air:0}),
- K:[{t:0,L:A('forca',{p:[.75,-.35,1.15]}),R:A('forca',{p:[.75,-.35,1.15]}),pel:[0,-.35,0],pelR:[6,0,0],sp:[9,0,0],hd:[2,0,0],sq:[.95],hsz:[1,1],wind:[0,0,0],st:[.82,.22],tilt:[0,0,0]},
-    {t:.34,R:A('soco',{p:[1.35,-.2,-.35]}),L:A('forca',{p:[.6,-.1,1.4]}),pel:[0,-.55,-.2],pelR:[8,-24,0],sp:[4,-34,6],hd:[4,26,-4],sq:[.90],wind:[-10,8,-6]},
-    {t:.60,R:A('soco',{p:[.72,-.22,2.4]}),L:A('forca',{p:[1.0,-.9,.2]}),pel:[.05,-.25,.35],pelR:[-3,4,0],sp:[9,7,-3],hd:[-2,-6,4],sq:[1.08],hsz:[2.25,1],wind:[-6,-28,8]},
-    {t:1.02,R:A('forca',{p:[.75,-.2,1.3]}),L:A('cintura'),pel:[-.04,0,0],pelR:[0,0,2],sp:[-4,4,-2],hd:[0,8,-4],sq:[1],hsz:[1,1],st:[.66,.08],wind:[-10,0,-4]},
-    {t:1.20,...FIRME}],
- EX:[[0,'padrao','padrao','reto'],[.5,'animado','animado','riso'],[1.15,'feliz','feliz','riso']]}};

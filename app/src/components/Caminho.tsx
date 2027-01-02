@@ -10,22 +10,31 @@ export const PASSOS = ['Conectar', 'Criar', 'Converter', 'A gente faz com você'
 const LUGAR: Record<string, number> = { contato: 5 }
 
 /** Rola até um trecho da página, sem encher o histórico do navegador, e manda o mascote na frente. */
-export function Rolar({ para, className, children }: { para: string; className?: string; children: ReactNode }) {
+export function Rolar({ para, className, rotulo, atraso, children }: { para: string; className?: string; rotulo?: string; atraso?: number; children: ReactNode }) {
   const parado = useMenosMovimento()
   const ir = (e: MouseEvent) => {
     e.preventDefault()
     const alvo = document.getElementById(para)
     if (!alvo) return
     if (parado) return alvo.scrollIntoView({ behavior: 'instant', block: 'start' })
-    guia.ir(LUGAR[para] ?? Number(para.slice(-1)))
-    rolarAte(alvo, () => {
-      guia.rolando = false
-      guia.aoRolar()
-    })
-    guia.rolando = true
+    const partir = () => {
+      guia.ir(LUGAR[para] ?? Number(para.slice(-1)))
+      rolarAte(alvo, () => {
+        guia.rolando = false
+        guia.aoRolar()
+      })
+      guia.rolando = true
+    }
+    if (!atraso) return partir()
+    // o botão faz a animação dele antes
+    const botao = e.currentTarget as HTMLElement
+    if (botao.hasAttribute('data-solto')) return
+    botao.setAttribute('data-solto', '')
+    setTimeout(partir, atraso)
+    setTimeout(() => botao.removeAttribute('data-solto'), 1900)
   }
   return (
-    <a href={`#${para}`} onClick={ir} className={className}>
+    <a href={`#${para}`} onClick={ir} className={className} aria-label={rotulo}>
       {children}
     </a>
   )
@@ -33,11 +42,8 @@ export function Rolar({ para, className, children }: { para: string; className?:
 
 export function Proximo({ para, nome }: { para: string; nome: string }) {
   return (
-    <Rolar para={para} className="proximo">
-      <span>
-        <small>Clique aqui para ver</small>
-        <b>{nome}</b>
-      </span>
+    <Rolar para={para} className="proximo" rotulo={`Continuar: ${nome}`}>
+      <b>Continuar</b>
       <i aria-hidden>
         <Icone nome="seta" className="rotate-90" />
       </i>

@@ -21,7 +21,7 @@ type Lugar = { x: number; y: number; lado: number; u: number }
 
 /**
  * O mascote-guia. Um só mascote, num só canvas, numa camada por cima da página inteira: nenhuma seção recorta ele.
- * Ele entra andando na abertura e, a cada passo, salta por cima do conteúdo e pousa no lugar seguinte (`data-pouso`).
+ * Começa pendurado no botão da abertura e, a cada passo, salta por cima do conteúdo e pousa no lugar seguinte (`data-pouso`).
  * As posições são do documento, não da tela: parado, ele rola junto com a página pelo próprio navegador, sem tremer.
  * Três vídeos bastam: dois laços (o atual e o próximo) e um salto. Só um toca por vez.
  */
@@ -48,7 +48,7 @@ export default function Guia() {
     let vivo = true
     let lugares: Lugar[] = []
     let atual = 0
-    let fase: 'nada' | 'entrada' | 'laco' | 'salto' = 'nada'
+    let fase: 'nada' | 'laco' | 'salto' = 'nada'
     let laco = va
     let direcao = 1
     let quadro = 0
@@ -77,7 +77,9 @@ export default function Guia() {
     // ---------- arquivos: baixa uma vez e guarda
     const guardados = new Map<NomeClipe, Promise<string>>()
     let semAv1 = false
-    const lugarDo = (n: NomeClipe) => Math.max(0, LUGARES.indexOf(n.replace('salto-', '') as NomeLaco))
+    const lugarDo = (n: NomeClipe) => (n === 'salto-queda' ? 1 : Math.max(0, LUGARES.indexOf(n.replace('salto-', '') as NomeLaco)))
+    /** da abertura para o primeiro passo ele não salta: solta o botão e cai */
+    const saltoPara = (de: number, k: number): NomeClipe => (de === 0 && k === 1 ? 'salto-queda' : `salto-${LUGARES[k]}`)
     const pegar = (n: NomeClipe) => {
       let p = guardados.get(n)
       if (!p) {
@@ -105,7 +107,7 @@ export default function Guia() {
       if (adiantando || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
       adiantando = true
       for (const l of LUGARES) {
-        for (const n of [l, `salto-${l}`] as NomeClipe[]) {
+        for (const n of (l === 'conectar' ? [l, 'salto-queda', `salto-${l}`] : [l, `salto-${l}`]) as NomeClipe[]) {
           if (!vivo) return
           await pegar(n)
         }
@@ -120,7 +122,7 @@ export default function Guia() {
       v.loop = v !== vs
       v.src = src
       v.load()
-      if (n === 'soco' || (v === laco && fase === 'laco')) v.dataset.pronto = '1'
+      if (v === laco && fase === 'laco') v.dataset.pronto = '1'
       else aquecer(v, n)
     }
     /** O iPhone só decodifica um vídeo depois do primeiro play: toca um instante, volta ao começo e espera a vez. */
@@ -140,7 +142,7 @@ export default function Guia() {
     const preparar = () => {
       const k = limitar(atual + direcao, 0, LUGARES.length - 1)
       if (k === atual) return
-      void por(vs, `salto-${LUGARES[k]}`)
+      void por(vs, saltoPara(atual, k))
       void por(outro(), LUGARES[k])
     }
 
@@ -229,7 +231,7 @@ export default function Guia() {
       const casa = (o: number, borda: number) => Math.round((o + borda) * d) / d - borda
       colocar(casa(l.x, px.esq + b.left), casa(l.y, px.topo + b.top + scrollY))
       sombra.style.transform = `translate3d(${l.x}px,${l.y}px,0) scale(${(l.u * 0.42).toFixed(3)})`
-      sombra.style.opacity = '0.75'
+      sombra.style.opacity = atual ? '0.75' : '0'
     }
 
     // ---------- salto
@@ -237,7 +239,8 @@ export default function Guia() {
     let proximo = -1
     const partir = (k: number) => {
       if (fase === 'salto') {
-        if (voo.pousou || voo.tau > 0.6) return void (proximo = k)
+        // de volta à abertura ele termina este salto e só então pula para agarrar o botão
+        if (voo.pousou || voo.tau > 0.6 || k === 0) return void (proximo = k === voo.para ? -1 : k)
         if (k === voo.para) return
         // muda de rumo no ar
         Object.assign(voo, { x1: voo.ax, y1: voo.ay, u1: lugares[voo.para].u, desvio: Math.max(voo.tau, SAI) })
@@ -245,15 +248,14 @@ export default function Guia() {
         void por(outro(), LUGARES[k])
         return
       }
-      if (fase === 'entrada') return void (proximo = k)
       if (fase !== 'laco' || k === atual) return
       proximo = -1
       const l = lugares[atual]
       direcao = k > atual ? 1 : -1
-      voo = { clipe: `salto-${LUGARES[k]}`, x0: l.x, y0: l.y, u0: l.u, de: atual, para: k, pedido: performance.now(), usa: false, arrasta: false, liga: 0, tau: 0, pousou: false, desvio: -1, x1: 0, y1: 0, u1: 0, ax: l.x, ay: l.y }
+      voo = { clipe: saltoPara(atual, k), x0: l.x, y0: l.y, u0: l.u, de: atual, para: k, pedido: performance.now(), usa: false, arrasta: false, liga: 0, tau: 0, pousou: false, desvio: -1, x1: 0, y1: 0, u1: 0, ax: l.x, ay: l.y }
       fase = 'salto'
       cm.dataset.voando = ''
-      void por(vs, `salto-${LUGARES[k]}`)
+      void por(vs, saltoPara(atual, k))
       void por(outro(), LUGARES[k])
     }
     const decolar = (agora: number) => {
@@ -279,7 +281,9 @@ export default function Guia() {
         // agacha enquanto o clipe do salto fica pronto
         const q = limitar((agora - voo.pedido) / 90)
         const l = { x: voo.x0, y: voo.y0 }
-        colocar(l.x, l.y, 1, 1 + 0.05 * q, 1 - 0.09 * q)
+        // pendurado não agacha: só solta
+        const agacha = nome === 'salto-queda' ? 0 : q
+        colocar(l.x, l.y, 1, 1 + 0.05 * agacha, 1 - 0.09 * agacha)
         if (q < 1 || (!pronto(vs, nome) && agora - voo.pedido < (visivel(voo.de) > 0.15 ? 650 : 900))) return // fora da tela, dá para esperar mais
         decolar(agora)
         visto = { t: 0, em: agora }
@@ -301,7 +305,8 @@ export default function Guia() {
       const { tau } = voo
       const l = lugares[voo.para]
       const p = limitar((tau - SAI) / (POUSA - SAI))
-      const arco = 4 * p * (1 - p)
+      const queda = nome === 'salto-queda'
+      const arco = queda ? 0 : 4 * p * (1 - p)
       // destino (com desvio suave, se mudou de rumo)
       let [x1, y1, u1] = [l.x, l.y, l.u]
       if (voo.desvio >= 0) {
@@ -314,8 +319,9 @@ export default function Guia() {
       voo.ay = y1
       const desce = y1 >= voo.y0
       let x = mistura(voo.x0, x1, suave(p))
-      let y = mistura(voo.y0, y1, desce ? Math.pow(p, 1.7) : suave(p)) - arco * innerHeight * 0.24
-      const u = mistura(voo.u0, u1, suave(p)) * (1 + 0.26 * Math.sin(Math.PI * p))
+      // na queda ele acelera para baixo, como quem despencou
+      let y = mistura(voo.y0, y1, queda ? p * p : desce ? Math.pow(p, 1.7) : suave(p)) - arco * innerHeight * 0.24
+      const u = mistura(voo.u0, u1, suave(p)) * (queda ? 1 : 1 + 0.26 * Math.sin(Math.PI * p))
       // no ar, ele não some da tela mesmo que a rolagem corra na frente
       if (p > 0 && p < 1) {
         const alto = u * ALTURA
@@ -326,7 +332,7 @@ export default function Guia() {
       const vel = Math.hypot(x - antes.x, y - antes.y) / Math.max(1, agora - antes.t)
       const estica = p > 0 && p < 1 ? Math.min(0.09, vel * 0.03) : 0
       if (voo.usa) {
-        pintar(vs, nome, Math.max(arco, 0.001))
+        pintar(vs, nome, Math.max(arco, queda ? Math.sin(Math.PI * p) : 0.001))
         colocar(x, y, u / escala, 1 - estica * 0.6, 1 + estica, giro)
       } else {
         // sem o clipe: a última pose viaja do mesmo jeito
@@ -335,11 +341,11 @@ export default function Guia() {
       }
       // rastro de luz e sombra que cresce no ponto do pouso
       const ang = Math.atan2(y - antes.y, x - antes.x)
-      const forca = p > 0 && p < 1 ? Math.min(1, vel / 1.1) * Math.min(1, arco * 1.6) : 0
+      const forca = p > 0 && p < 1 ? Math.min(1, vel / 1.1) * Math.min(1, (queda ? 0.7 : arco) * 1.6) : 0
       rastro.style.opacity = (forca * 0.85).toFixed(3)
       if (forca) rastro.style.transform = `translate3d(${x}px,${y - CENTRO * u}px,0) rotate(${ang}rad) scale(${(u * (0.9 + 0.9 * Math.min(1.5, vel))) / 40},${u / 40})`
       sombra.style.transform = `translate3d(${x1}px,${y1}px,0) scale(${(u1 * 0.42 * (1.5 - 0.5 * p)).toFixed(3)})`
-      sombra.style.opacity = (0.75 * p * p).toFixed(3)
+      sombra.style.opacity = (voo.para ? 0.75 * p * p : 0).toFixed(3) // pendurado na abertura não há chão
       antes = { x, y, t: agora }
       if (tau >= POUSA && !voo.pousou) pousar()
       if (voo.pousou) {
@@ -370,7 +376,7 @@ export default function Guia() {
       const l = lugares[atual]
       onda.style.left = `${l.x}px`
       onda.style.top = `${l.y}px`
-      onda.animate?.(
+      if (atual) onda.animate?.(
         [
           { transform: `scale(${l.u * 0.05})`, opacity: 0.95 },
           { transform: `scale(${l.u * 0.24})`, opacity: 0 },
@@ -422,50 +428,6 @@ export default function Guia() {
       guia.ouvintes.get(atual)?.((tempoDe(laco) + CLIPES[n].ini) % CLIPES[n].dur)
     }
 
-    // ---------- entrada: parado no lugar, ele soca a logo que vem voando (Isca.tsx anda no relógio deste vídeo)
-    const entrar = () => {
-      if (!pronto(vs, 'soco')) return
-      guia.entrada = vs.currentTime
-      if (!vs.ended) tocar(vs)
-      const l = lugares[0]
-      vestir('soco')
-      if (pintar(vs, 'soco', 0) < 0) return
-      assentar()
-      if (vs.ended || proximo > 0 || melhor() !== 0) {
-        guia.entrada = 9
-        if (!pronto(laco, 'hero') && proximo < 1 && melhor() === 0) return
-        fase = 'laco'
-        espera = performance.now()
-        assentarEm = true
-        if (proximo > 0) return partir(proximo) // tocou no botão antes de ele acabar de entrar
-        tocar(laco)
-      }
-      sombra.style.transform = `translate3d(${l.x}px,${l.y}px,0) scale(${(l.u * 0.42).toFixed(3)})`
-    }
-
-    // ---------- vigia: vídeo que congela (rede, iPhone economizando) não pode prender o mascote numa pose
-    let sinal = { t: -1, em: 0, quadro: 0 }
-    const congelado = (v: HTMLVideoElement, agora: number, limiteMs: number) => {
-      // voltou de outra aba ou app: a contagem recomeça
-      if (agora - sinal.quadro > 400 || v.currentTime !== sinal.t) sinal = { t: v.currentTime, em: agora, quadro: agora }
-      sinal.quadro = agora
-      return agora - sinal.em > limiteMs
-    }
-    const vigiar = (agora: number) => {
-      if (guia.ler() !== 'vivo') return
-      if (fase === 'entrada' && !vs.ended && congelado(vs, agora, 700)) {
-        // larga a entrada e segue para o laço apontando
-        vs.pause()
-        guia.entrada = 9
-        sinal.em = agora
-        if (proximo > 0) {
-          fase = 'laco'
-          atual = 0
-          partir(proximo)
-        } else comecarEm(0)
-      }
-    }
-
     // ---------- ciclo
     const ciclo = (agora: number) => {
       quadro = requestAnimationFrame(ciclo)
@@ -475,9 +437,7 @@ export default function Guia() {
         return
       }
       cm.dataset.lugar = `${atual}`
-      vigiar(agora)
-      if (fase === 'entrada') entrar()
-      else if (fase === 'salto') voar(agora)
+      if (fase === 'salto') voar(agora)
       else if (fase === 'laco') repousar(agora)
     }
     const desistir = () => {
@@ -514,7 +474,6 @@ export default function Guia() {
         }
       }
       if (guia.rolando || document.body.style.position === 'fixed') return
-      if (fase === 'entrada' && guia.ler() === 'espera' && visivel(0) < 0.3) return desistir()
       if (guia.ler() !== 'vivo') {
         // ainda com imagens: quando o vídeo chegar, começa onde a pessoa está
         const k = melhorDeTodos()
@@ -556,7 +515,7 @@ export default function Guia() {
         semAv1 = true
         guardados.clear()
         void por(v, n)
-      } else if (n === 'soco') desistir()
+      }
     }
     const perdeu = (e: Event) => {
       e.preventDefault()

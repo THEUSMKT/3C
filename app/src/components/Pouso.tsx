@@ -17,14 +17,11 @@ type Props = {
 /** Lugar onde o mascote-guia pousa. Se ele não puder voar, a imagem parada ocupa o lugar. */
 export default function Pouso({ lugar, clipe, alt, larguras, className = '', atras }: Props) {
   const estado = useGuia()
-  // enquanto o vídeo da entrada carrega, ele já aparece ali, em guarda
-  const guarda = estado === 'espera' && lugar === 0
-  const { recorte, base } = CLIPES[guarda ? 'soco' : clipe]
+  const { recorte, base } = CLIPES[clipe]
   const [x, y, l, a] = recorte.map((n) => `${(n * 100).toFixed(3)}%`)
   return (
     <div className={`mascote pointer-events-none aspect-square ${className}`} data-pouso={lugar} role="img" aria-label={alt}>
       {atras}
-      {guarda && <img src={`./mascote/soco-${base.m}.webp`} alt="" className="absolute max-w-none" style={{ left: x, top: y, width: l, height: a }} />}
       {estado === 'parado' && (
         <img
           src={`./mascote/${clipe}-${base.m}.webp`}

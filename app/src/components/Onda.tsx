@@ -62,7 +62,13 @@ function retrato(hero: HTMLElement, d: number) {
   }
   const logo = hero.querySelector<HTMLImageElement>('.topo img')
   if (logo) g.drawImage(logo, ...onde(logo))
-  hero.querySelectorAll<HTMLElement>('.hero-acoes > *').forEach((a) => {
+  const desenhar = (seletor: string) => {
+    const img = hero.querySelector<HTMLImageElement>(seletor)
+    if (img?.complete && img.naturalWidth) g.drawImage(img, ...onde(img))
+  }
+  // o mascote antes dos botões: o corpo fica atrás
+  desenhar('.hero-cena:not(.hero-frente) .hero-boneco img')
+  hero.querySelectorAll<HTMLElement>('.pendura, .hero-acoes > *').forEach((a) => {
     if (!a.offsetWidth) return
     const [x, y, w, h] = onde(a)
     const e = getComputedStyle(a)
@@ -73,7 +79,7 @@ function retrato(hero: HTMLElement, d: number) {
     g.arcTo(x + w, y + h, x, y + h, r)
     g.arcTo(x, y + h, x, y, r)
     g.arcTo(x, y, x + w, y, r)
-    g.fillStyle = e.backgroundColor
+    g.fillStyle = a.classList.contains('pendura') ? '#ff6a0a' : e.backgroundColor
     g.fill()
     if (parseFloat(e.borderTopWidth)) {
       g.lineWidth = parseFloat(e.borderTopWidth)
@@ -96,9 +102,13 @@ function retrato(hero: HTMLElement, d: number) {
     }
   })
   const trecho = document.createRange()
-  const texto = hero.querySelector('.hero-texto')!
-  const passo = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT)
-  for (let no = passo.nextNode(); no; no = passo.nextNode()) {
+  const nos = [...hero.querySelectorAll('.pendura, .hero-texto')].flatMap((raizDoTexto) => {
+    const passo = document.createTreeWalker(raizDoTexto, NodeFilter.SHOW_TEXT)
+    const achados: Node[] = []
+    for (let no = passo.nextNode(); no; no = passo.nextNode()) achados.push(no)
+    return achados
+  })
+  for (const no of nos) {
     const el = no.parentElement!
     const e = getComputedStyle(el)
     if (e.display === 'none' || !el.offsetWidth) continue
@@ -125,6 +135,8 @@ function retrato(hero: HTMLElement, d: number) {
       g.fillText(letra, r.left - b.left, r.top - b.top + (r.height - sobe - desce) / 2 + sobe)
     }
   }
+  // as mãos por último, por cima do botão
+  desenhar('.maos')
   return c
 }
 

@@ -23,14 +23,16 @@ const BASE_HERO = { p: 800, m: 1200, g: 1600 }
 export const CLIPES = {
   // soco toca uma vez na entrada (ele soca a logo); hero é o laço que vem em seguida
   soco: { dur: 1.7, ini: 0, recorte: caixa(0.045, -0.02, 0.95, 1.02), base: BASE_HERO },
-  hero: { dur: 8, ini: 0, recorte: caixa(0.185, 0.02, 0.945, 1), base: BASE_HERO },
+  hero: { dur: 4, ini: 0, recorte: caixa(0.22, -0.09, 0.78, 1.05), base: BASE_HERO },
   conectar: { dur: 5, ini: 20 / 30, recorte: recorte(0.11083, 928, 1024, 1200), base: BASE },
   criar: { dur: 6, ini: 120 / 30, recorte: recorte(0.1171, 688, 1040, 1200), base: BASE },
   converter: { dur: 5, ini: 110 / 30, recorte: recorte(0.28375, 672, 1088, 1200), base: BASE },
   junto: { dur: 6, ini: 20 / 30, recorte: caixa(0.26, 0.04, 0.81, 1), base: BASE },
   cta: { dur: 6, ini: 15 / 30, recorte: caixa(0.1, 0.05, 0.867, 1), base: BASE },
   // saltos: um por destino; terminam na pose em que o laço do destino começa
-  'salto-hero': { dur: 1.5, ini: 0, recorte: caixa(0.045, -0.02, 0.95, 1.02), base: BASE_HERO },
+  'salto-hero': { dur: 1.5, ini: 0, recorte: caixa(0.045, -0.1, 0.95, 1.06), base: BASE_HERO },
+  // queda: solta o botão da abertura e cai no primeiro passo
+  'salto-queda': { dur: 1.5, ini: 0, recorte: caixa(0.08, 0.0, 0.92, 1.12), base: BASE },
   'salto-conectar': { dur: 1.5, ini: 0, recorte: caixa(0.1, 0.095, 0.91, 1.16), base: BASE },
   'salto-criar': { dur: 1.5, ini: 0, recorte: caixa(-0.08, 0.08, 0.757, 1.06), base: BASE },
   'salto-converter': { dur: 1.5, ini: 0, recorte: caixa(0.11, 0.14, 0.875, 1.03), base: BASE },

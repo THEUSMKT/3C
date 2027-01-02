@@ -5,27 +5,7 @@ import { useSyncExternalStore } from 'react'
  * parado: imagens fixas em cada lugar (movimento reduzido, sem vídeo ou sem WebGL) | espera: carregando a entrada | vivo: o guia está em cena
  */
 export type Estado = 'parado' | 'espera' | 'vivo'
-const CHAVE = '3c-entrada'
-/** a entrada toca uma vez por visita */
-export const memoria = {
-  viu: () => {
-    try {
-      return sessionStorage.getItem(CHAVE) === '1'
-    } catch {
-      return false
-    }
-  },
-  marcar: () => {
-    try {
-      sessionStorage.setItem(CHAVE, '1')
-    } catch {
-      // navegação privada: a entrada toca de novo, sem problema
-    }
-  },
-}
-/** true: a página já abre no estado final da abertura */
-export const direto = matchMedia('(prefers-reduced-motion: reduce)').matches || memoria.viu()
-let estado: Estado = direto ? 'parado' : 'espera'
+let estado: Estado = 'parado'
 const avisar = new Set<() => void>()
 
 export const guia = {

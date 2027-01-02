@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { CAMERAS, CLIPES, tamanhoIdeal } from '../clipes'
 import type { NomeClipe, NomeLaco } from '../clipes'
-import { guia, memoria } from '../guia'
+import { guia } from '../guia'
 import { limitar, useMenosMovimento } from '../movimento'
 import { criarPintor, prefereAv1 } from '../video'
 import type { Efeito } from '../video'
 
 const LUGARES: NomeLaco[] = ['hero', 'conectar', 'criar', 'converter', 'junto', 'cta']
-const QUADRO_CARTAO = 31 // logo depois do soco
-const ESPERA_MAXIMA = 4200 // rede lenta: depois disso ficam as imagens paradas até o vídeo chegar
 // tempos do salto, em segundos do clipe
 const SAI = 0.18
 const POUSA = 0.92
@@ -27,11 +25,9 @@ type Lugar = { x: number; y: number; lado: number; u: number }
  * As posições são do documento, não da tela: parado, ele rola junto com a página pelo próprio navegador, sem tremer.
  * Três vídeos bastam: dois laços (o atual e o próximo) e um salto. Só um toca por vez.
  */
-export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => void }) {
+export default function Guia() {
   const camada = useRef<HTMLDivElement>(null)
   const parado = useMenosMovimento()
-  const cartao = useRef(aoCartao)
-  cartao.current = aoCartao
 
   useEffect(() => {
     const cm = camada.current!
@@ -46,7 +42,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     let pintor = parado ? null : criarPintor(canvas)
     if (!pintor || pousos.some((p) => !p)) {
       guia.mudar('parado')
-      cartao.current(!parado)
       return
     }
 
@@ -388,7 +383,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         void secao.offsetWidth
         secao.dataset.pousou = ''
       }
-      if (atual === 0) cartao.current(true)
     }
     /** pousou e já tem outro destino: emenda o salto seguinte */
     const encadear = (k: number) => {
@@ -437,10 +431,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       vestir('soco')
       if (pintar(vs, 'soco', 0) < 0) return
       assentar()
-      const n = Math.round(tempoDe(vs) * 30)
-      if (n >= QUADRO_CARTAO) cartao.current(true)
       if (vs.ended || proximo > 0 || melhor() !== 0) {
-        cartao.current(true)
         guia.entrada = 9
         if (!pronto(laco, 'hero') && proximo < 1 && melhor() === 0) return
         fase = 'laco'
@@ -465,7 +456,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       if (fase === 'entrada' && !vs.ended && congelado(vs, agora, 700)) {
         // larga a entrada e segue para o laço apontando
         vs.pause()
-        cartao.current(true)
         guia.entrada = 9
         sinal.em = agora
         if (proximo > 0) {
@@ -484,6 +474,7 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
         for (const v of [va, vb, vs]) if (!v.paused) v.pause()
         return
       }
+      cm.dataset.lugar = `${atual}`
       vigiar(agora)
       if (fase === 'entrada') entrar()
       else if (fase === 'salto') voar(agora)
@@ -494,7 +485,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
       guia.mudar('parado')
       delete cm.dataset.vivo
       delete cm.dataset.voando
-      cartao.current(true)
       vs.pause()
       ultimo = vestido = ''
       comecarEm(melhorDeTodos())
@@ -581,24 +571,9 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
 
     medir()
     const inicial = melhorDeTodos()
-    const direto = memoria.viu() || inicial !== 0
-    let limite = 0
-    if (direto) {
-      guia.mudar('parado')
-      cartao.current(false)
-      comecarEm(inicial)
-      void adiantar()
-    } else {
-      guia.mudar('espera')
-      fase = 'entrada'
-      void por(vs, 'soco')
-      vs.addEventListener('playing', () => {
-        memoria.marcar()
-        void por(laco, 'hero') // o laço só baixa depois que a entrada começou
-        void adiantar()
-      }, { once: true })
-      limite = window.setTimeout(() => guia.ler() === 'espera' && desistir(), ESPERA_MAXIMA)
-    }
+    guia.mudar('parado')
+    comecarEm(inicial)
+    void adiantar()
     quadro = requestAnimationFrame(ciclo)
     const ro = new ResizeObserver(refazer)
     ro.observe(document.body)
@@ -612,7 +587,6 @@ export default function Guia({ aoCartao }: { aoCartao: (animado: boolean) => voi
     for (const v of [va, vb, vs]) v.addEventListener('error', falhou)
     return () => {
       vivo = false
-      clearTimeout(limite)
       cancelAnimationFrame(quadro)
       ro.disconnect()
       guia.ir = guia.aoRolar = () => {}

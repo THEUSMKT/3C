@@ -1,50 +1,30 @@
-import Abertura from './Abertura'
-import type { Cartao } from './Abertura'
 import Botao from './Botao'
 import { Rolar } from './Caminho'
-import Icone from './Icones'
-import Pulsos from './Pulsos'
+import Pouso from './Pouso'
 
-const Acoes = ({ className }: { className: string }) => (
-  <div className={`acoes ${className}`}>
-    <Botao curto />
-    <Rolar para="passo-1" className="botao botao-vazado botao-desce">
-      Saiba mais
-      <Icone nome="seta" className="rotate-90" />
-    </Rolar>
-  </div>
-)
-
-export default function Hero({ cartao }: { cartao: Cartao }) {
+/** Abertura sóbria: marca grande ao fundo, frase e um botão. O mascote só aparece a partir dos passos. */
+export default function Hero() {
   return (
     <section className="hero">
-      <div className="malha" aria-hidden>
-        <Pulsos cor="#3997f9" linhas={[[5, 11, 1], [9, 14, 6]]} colunas={[[-2, 12, 3], [3, 15, 8]]} />
-      </div>
+      <img className="hero-marca" src="./marca/simbolo.webp" alt="" aria-hidden />
       <header className="topo">
         <img src="./marca/simbolo.webp" alt="3C" width={256} height={248} />
       </header>
       <div className="hero-texto">
-        <h1 className="manchete">
-          <span className="m1">
-            <span>
-              <i>Mais</i>
-            </span>{' '}
-            <span>
-              <i>clientes</i>
-            </span>
-          </span>{' '}
-          <span className="m2">
-            <span>para a sua empresa</span>
-          </span>
-        </h1>
-        <p className="linha">Site e redes sociais<span className="publico"> para trazer contatos no seu WhatsApp</span>.</p>
-        <Acoes className="so-desk" />
+        <p className="sobre">Agência 3C</p>
+        <h1 className="manchete">Mais clientes para a sua empresa.</h1>
+        <p className="linha">Site, redes sociais e marketing para a sua empresa receber contatos no WhatsApp.</p>
+        <div className="hero-acoes">
+          <Botao curto className="botao-hero" />
+          <Rolar para="passo-1" className="saiba">
+            Saiba mais ↓
+          </Rolar>
+        </div>
       </div>
-      <div className="hero-palco">
-        <Abertura cartao={cartao} />
+      {/* de onde o mascote salta para o primeiro passo; não aparece aqui */}
+      <div className="hero-ponto" aria-hidden>
+        <Pouso lugar={0} clipe="hero" alt="" larguras="200px" />
       </div>
-      <Acoes className="hero-base so-cel" />
     </section>
   )
 }
